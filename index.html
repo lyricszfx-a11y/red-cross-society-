@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Harar Red Cross Society | ሃራር ቀይ መስቀል ማህበር</title>
+<meta name="description" content="The Harar Red Cross Society works to save lives, support vulnerable communities, and provide emergency services across the Harar region of Ethiopia."/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+<style>
+/* ── RESET & TOKENS ───────────────────────────────────────── */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif;}
+
+:root{
+  --bg:#0b0c10;
+  --card:#14151d;
+  --text:#fff;
+  --muted:#a1a1aa;
+  --red:#d62828;
+  --red-glow:rgba(214,40,40,0.18);
+  --line:#1f2028;
+  --glass:rgba(255,255,255,0.05);
+}
+
+html{
+  scroll-snap-type:y mandatory;
+  scroll-behavior:smooth;
+  overflow-y:scroll;
+}
+
+/* hide scrollbar */
+*{-ms-overflow-style:none;scrollbar-width:none;}
+*::-webkit-scrollbar{display:none;}
+
+body{
+  background:transparent;
+  color:var(--text);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* dark base layer behind everything */
+#dark-bg{
+  position:fixed;
+  inset:0;
+  background:var(--bg);
+  z-index:-3;
+}
+
+/* ── 3-D CANVAS ──────────────────────────────────────────── */
+#bg{
+  position:fixed;
+  top:0;left:0;
+  width:100vw;
+  height:100vh;
+  z-index:0;
+  pointer-events:none;
+}
+
+/* ── LOADER ──────────────────────────────────────────────── */
+#loader{
+  position:fixed;inset:0;
+  background:var(--bg);
+  z-index:9999;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:24px;
+  transition:opacity .8s ease;
+}
+#loader.hidden{opacity:0;pointer-events:none;}
+
+.loader-text{
+  font-size:11px;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.loader-bar-wrap{
+  width:200px;height:2px;
+  background:var(--line);
+  border-radius:2px;
+  overflow:hidden;
+}
+.loader-bar{
+  height:100%;width:0%;
+  background:var(--red);
+  transition:width .05s linear;
+}
+.loader-corners{
+  position:absolute;bottom:20px;
+  width:100%;
+  display:flex;justify-content:space-between;
+  padding:0 24px;
+  font-size:11px;color:var(--muted);letter-spacing:1px;
+}
+
+/* ── LANGUAGE SWITCHER ────────────────────────────────────── */
+.lang-switcher{
+  display:flex;
+  gap:4px;
+  margin-left:16px;
+}
+.lang-btn{
+  background:none;
+  border:1px solid var(--line);
+  color:var(--muted);
+  padding:4px 10px;
+  border-radius:4px;
+  font-size:11px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .2s;
+}
+.lang-btn.active{
+  border-color:var(--red);
+  color:var(--text);
+  background:var(--red-glow);
+}
+.lang-btn:hover{
+  border-color:var(--red);
+  color:var(--text);
+}
+
+/* ── HEADER / NAV ────────────────────────────────────────── */
+header{
+  position:fixed;top:0;left:0;right:0;
+  z-index:100;
+  padding:18px 6%;
+  display:flex;justify-content:space-between;align-items:center;
+  background:rgba(11,12,16,0.65);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+}
+
+.logo{
+  display:flex;align-items:center;gap:10px;
+  font-weight:700;font-size:15px;
+  color:var(--text);
+}
+.logo-cross{
+  width:28px;height:28px;
+  position:relative;flex-shrink:0;
+}
+.logo-cross::before,.logo-cross::after{
+  content:'';
+  position:absolute;
+  background:var(--red);
+  border-radius:2px;
+}
+.logo-cross::before{width:30%;height:100%;top:0;left:35%;}
+.logo-cross::after{width:100%;height:30%;top:35%;left:0;}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+nav{display:flex;align-items:center;gap:4px;}
+nav a{
+  color:var(--muted);
+  font-size:13px;font-weight:500;
+  padding:8px 14px;border-radius:6px;
+  cursor:pointer;text-decoration:none;
+  transition:color .2s,background .2s;
+}
+nav a:hover{color:var(--text);background:var(--glass);}
+nav a.active{color:var(--text);}
+
+.nav-cta{
+  margin-left:12px;
+  padding:10px 20px!important;
+  background:var(--red)!important;
+  color:#fff!important;border-radius:8px;
+  font-weight:600;
+}
+.nav-cta:hover{background:#b72020!important;}
+
+.nav-burger{
+  display:none;
+  background:none;border:1px solid var(--line);
+  border-radius:6px;padding:8px 12px;
+  color:var(--text);cursor:pointer;
+  font-size:14px;
+}
+
+/* mobile nav overlay */
+.mobile-nav{
+  display:none;position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(11,12,16,0.97);
+  z-index:200;
+  flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:24px;
+}
+.mobile-nav.open{display:flex;}
+.mobile-nav a{
+  font-size:22px;font-weight:600;
+  color:var(--muted);text-decoration:none;
+}
+.mobile-nav a:hover{color:var(--text);}
+.mobile-nav-close{
+  position:absolute;top:24px;right:24px;
+  background:none;border:none;color:var(--muted);
+  font-size:22px;cursor:pointer;
+}
+.mobile-lang{
+  margin-top:20px;
+  display:flex;
+  gap:8px;
+}
+.mobile-lang .lang-btn{
+  padding:8px 20px;
+  font-size:14px;
+}
+
+/* ── SECTION BASE ────────────────────────────────────────── */
+.section{
+  scroll-snap-align:start;
+  min-height:100vh;
+  display:flex;align-items:center;
+  padding:120px 6% 80px;
+  position:relative;
+  z-index:1;
+}
+
+.section-inner{
+  max-width:1100px;width:100%;
+  margin:auto;
+}
+
+/* ── TYPOGRAPHY ──────────────────────────────────────────── */
+.eyebrow{
+  font-size:11px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--red);
+  margin-bottom:14px;
+}
+.section-title{
+  font-size:clamp(2.2rem,5vw,3.5rem);
+  line-height:1.08;font-weight:700;
+  margin-bottom:20px;
+}
+.section-title span{color:var(--red);}
+.section-lead{
+  color:var(--muted);font-size:16px;line-height:1.7;
+  max-width:640px;margin-bottom:40px;
+}
+
+/* sub-label */
+.sub-label{
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:6px;
+}
+
+/* ── GRID & CARDS ────────────────────────────────────────── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:24px;
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  cursor:pointer;
+}
+.card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(214,40,40,0.5);
+  box-shadow:0 8px 40px var(--red-glow);
+}
+.card-icon{font-size:28px;margin-bottom:10px;}
+.card h3{font-size:15px;font-weight:600;margin-bottom:8px;}
+.card p{font-size:13px;color:var(--muted);line-height:1.6;}
+
+/* ── SERVICE EXPANDABLE CARD ─────────────────────────────── */
+.service-expandable{
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+}
+.service-expandable .card-content{
+  transition:all .4s ease;
+}
+.service-expandable .expand-details{
+  max-height:0;
+  opacity:0;
+  overflow:hidden;
+  transition:all .5s cubic-bezier(0.4, 0, 0.2, 1);
+  padding:0 4px;
+}
+.service-expandable .expand-details-inner{
+  padding-top:16px;
+  border-top:1px solid var(--line);
+}
+.service-expandable.expanded{
+  border-color:var(--red);
+  box-shadow:0 8px 50px var(--red-glow);
+}
+.service-expandable.expanded .expand-details{
+  max-height:2000px;
+  opacity:1;
+  padding:16px 4px 0;
+}
+.service-expandable .expand-toggle{
+  display:inline-block;
+  margin-top:12px;
+  font-size:12px;
+  color:var(--red);
+  font-weight:600;
+  transition:all .3s ease;
+}
+.service-expandable .expand-toggle .arrow{
+  display:inline-block;
+  transition:transform .3s ease;
+}
+.service-expandable.expanded .expand-toggle .arrow{
+  transform:rotate(180deg);
+}
+
+/* expanded content styling */
+.expand-details-inner .detail-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin:12px 0;
+}
+.expand-details-inner .detail-item{
+  background:rgba(255,255,255,0.03);
+  padding:12px 14px;
+  border-radius:8px;
+  border-left:2px solid var(--red);
+}
+.expand-details-inner .detail-item strong{
+  color:var(--text);
+  display:block;
+  font-size:13px;
+  margin-bottom:4px;
+}
+.expand-details-inner .detail-item span{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+}
+.expand-details-inner .coverage-tag{
+  display:inline-block;
+  background:var(--red-glow);
+  color:var(--red);
+  padding:4px 12px;
+  border-radius:4px;
+  font-size:12px;
+  margin:4px 4px 0 0;
+  border:1px solid rgba(214,40,40,0.2);
+}
+.expand-details-inner .feature-list{
+  list-style:none;
+  padding:0;
+  margin:8px 0;
+}
+.expand-details-inner .feature-list li{
+  color:var(--muted);
+  font-size:13px;
+  padding:6px 0;
+  padding-left:20px;
+  position:relative;
+  border-bottom:1px solid var(--line);
+}
+.expand-details-inner .feature-list li:last-child{border-bottom:none;}
+.expand-details-inner .feature-list li::before{
+  content:'✓';
+  position:absolute;
+  left:0;
+  color:var(--red);
+  font-weight:700;
+}
+.expand-details-inner .stat-highlight{
+  display:inline-block;
+  font-size:24px;
+  font-weight:700;
+  color:var(--red);
+  margin-right:4px;
+}
+
+/* ── HERO SECTION ────────────────────────────────────────── */
+#sec-home{
+  min-height:100vh;
+  flex-direction:column;justify-content:flex-end;
+  padding-bottom:80px;
+  background:linear-gradient(
+    to bottom,
+    transparent 40%,
+    rgba(11,12,16,0.95) 100%
+  );
+}
+
+.hero-bg-img{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at center, rgba(214,40,40,0.08) 0%, transparent 70%);
+  z-index:0;
+}
+.hero-content{position:relative;z-index:1;}
+
+.hero-tag{
+  display:inline-block;
+  font-size:11px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--red);border:1px solid var(--red);
+  border-radius:20px;padding:5px 14px;
+  margin-bottom:24px;
+}
+.hero-title{
+  font-size:clamp(2.8rem,7vw,5.5rem);
+  font-weight:700;line-height:1.04;
+  margin-bottom:24px;
+}
+.hero-title .red{color:var(--red);}
+
+.hero-desc{
+  font-size:16px;color:var(--muted);
+  max-width:660px;line-height:1.7;
+  margin-bottom:40px;
+}
+
+.btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:56px;}
+
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 26px;border-radius:8px;
+  font-size:13px;font-weight:600;cursor:pointer;
+  text-decoration:none;
+  transition:all .2s;
+}
+.btn-primary{background:var(--red);color:#fff;border:1px solid var(--red);}
+.btn-primary:hover{background:#b72020;border-color:#b72020;}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--line);}
+.btn-outline:hover{border-color:var(--red);color:var(--red);}
+
+.hero-stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:20px;
+  width:100%;
+  max-width:900px;
+}
+.hero-stat{
+  text-align:center;
+  padding:20px 16px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  transition:all .3s ease;
+  animation:float 3s ease-in-out infinite;
+}
+.hero-stat:nth-child(2){animation-delay:0.5s;}
+.hero-stat:nth-child(3){animation-delay:1s;}
+.hero-stat:nth-child(4){animation-delay:1.5s;}
+
+.hero-stat:hover{
+  transform:translateY(-6px) scale(1.02);
+  border-color:var(--red);
+  box-shadow:0 8px 40px var(--red-glow);
+}
+
+@keyframes float{
+  0%,100%{transform:translateY(0px);}
+  50%{transform:translateY(-8px);}
+}
+
+.hero-stat span{display:block;}
+.hero-stat .num{
+  font-size:clamp(1.8rem,4vw,2.8rem);
+  font-weight:700;
+  color:var(--red);
+  margin-bottom:4px;
+}
+.hero-stat .label{
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:0.5px;
+  line-height:1.4;
+}
+.hero-stat .label small{
+  display:block;
+  font-size:10px;
+  color:var(--muted);
+  opacity:0.7;
+  margin-top:2px;
+}
+
+/* progress sidebar */
+.progress-sidebar{
+  position:fixed;right:28px;top:50%;transform:translateY(-50%);
+  z-index:50;
+  display:flex;flex-direction:column;gap:0;
+  align-items:center;
+}
+.prog-item{display:flex;flex-direction:column;align-items:center;}
+.prog-link{
+  display:flex;align-items:center;justify-content:center;
+  width:32px;height:32px;
+  font-size:11px;color:var(--muted);
+  text-decoration:none;
+  transition:color .2s;
+}
+.prog-link:hover{color:var(--text);}
+.prog-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--line);margin:4px 0;
+  transition:background .2s,transform .2s;
+}
+.prog-dot.active{background:var(--red);transform:scale(1.4);}
+.prog-bar-wrap{
+  width:1px;height:40px;background:var(--line);
+  position:relative;overflow:hidden;
+}
+.prog-bar-fill{
+  position:absolute;top:0;left:0;right:0;
+  background:var(--red);height:0%;
+  transition:height .3s ease;
+}
+
+/* ── ABOUT ────────────────────────────────────────────────── */
+#sec-about{}
+
+.about-layout{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:60px;
+  align-items:start;
+}
+.about-img{
+  width:100%;border-radius:16px;
+  overflow:hidden;position:relative;
+  min-height:200px;
+  background:var(--card);
+  border:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.about-img .placeholder-icon{
+  font-size:80px;
+  opacity:0.3;
+}
+.about-img::after{
+  content:'';
+  position:absolute;inset:0;
+  border-radius:16px;
+  border:1px solid rgba(214,40,40,0.2);
+  pointer-events:none;
+}
+
+/* ── PRINCIPLES CAROUSEL ──────────────────────────────────── */
+.principles-carousel{
+  margin-top:24px;
+  overflow:hidden;
+  position:relative;
+  width:100%;
+  padding:10px 0;
+}
+
+.principles-track{
+  display:flex;
+  gap:16px;
+  animation: scrollPrinciples 25s linear infinite;
+  width: max-content;
+}
+
+.principles-track:hover{
+  animation-play-state: paused;
+}
+
+.principle-card{
+  flex:0 0 auto;
+  width:200px;
+  padding:20px 16px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  text-align:center;
+  transition:all .3s ease;
+  cursor:default;
+}
+
+.principle-card:hover{
+  transform:scale(1.05) translateY(-4px);
+  border-color:var(--red);
+  box-shadow:0 8px 30px var(--red-glow);
+}
+
+.principle-card .principle-icon{
+  font-size:32px;
+  display:block;
+  margin-bottom:8px;
+}
+
+.principle-card .principle-name{
+  font-size:14px;
+  font-weight:600;
+  color:var(--text);
+  display:block;
+}
+
+.principle-card .principle-meaning{
+  font-size:11px;
+  color:var(--muted);
+  display:block;
+  margin-top:4px;
+  line-height:1.4;
+}
+
+@keyframes scrollPrinciples{
+  0%{
+    transform: translateX(0);
+  }
+  100%{
+    transform: translateX(-50%);
+  }
+}
+
+/* ── SERVICES ─────────────────────────────────────────────── */
+#sec-services{}
+
+/* ── PREPAREDNESS ─────────────────────────────────────────── */
+#sec-prep{}
+
+.prep-tabs{
+  display:flex;gap:8px;flex-wrap:wrap;
+  margin-bottom:28px;
+}
+.prep-tab{
+  padding:8px 18px;border-radius:8px;
+  border:1px solid var(--line);
+  background:none;color:var(--muted);
+  font-size:13px;cursor:pointer;
+  transition:all .2s;
+}
+.prep-tab.active,.prep-tab:hover{
+  border-color:var(--red);color:var(--text);
+  background:var(--red-glow);
+}
+.prep-panel{display:none;}
+.prep-panel.active{display:block;}
+.prep-step{
+  display:flex;align-items:flex-start;gap:16px;
+  padding:16px 0;border-bottom:1px solid var(--line);
+}
+.prep-step:last-child{border-bottom:none;}
+.prep-num{
+  font-size:12px;color:var(--red);
+  font-weight:700;letter-spacing:2px;
+  min-width:36px;padding-top:2px;
+}
+
+/* ── NEWS ─────────────────────────────────────────────────── */
+#sec-news{}
+.news-card{
+  position:relative;overflow:hidden;
+}
+.news-badge{
+  display:inline-block;
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  background:var(--red);color:#fff;
+  padding:3px 10px;border-radius:4px;
+  margin-bottom:10px;
+}
+.news-date{font-size:11px;color:var(--muted);margin-bottom:6px;}
+
+/* ── GALLERY ──────────────────────────────────────────────── */
+#sec-gallery{}
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+.gallery-item{
+  aspect-ratio:4/3;
+  border-radius:12px;
+  background:var(--card);
+  border:1px solid var(--line);
+  overflow:hidden;
+  transition:all .3s ease;
+  cursor:pointer;
+  position:relative;
+}
+.gallery-item:hover{
+  transform:scale(1.03);
+  border-color:var(--red);
+  box-shadow:0 8px 40px var(--red-glow);
+  z-index:2;
+}
+.gallery-item img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .3s ease;
+}
+.gallery-item:hover img{
+  transform:scale(1.05);
+}
+.gallery-item .gallery-overlay{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(to top, rgba(11,12,16,0.8) 0%, transparent 60%);
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  padding:16px;
+  opacity:0;
+  transition:opacity .3s ease;
+}
+.gallery-item:hover .gallery-overlay{
+  opacity:1;
+}
+.gallery-item .gallery-overlay span{
+  font-size:12px;
+  font-weight:600;
+  color:var(--text);
+  letter-spacing:1px;
+  text-transform:uppercase;
+  text-align:center;
+}
+.gallery-item .gallery-icon{
+  font-size:60px;
+  opacity:0.3;
+}
+.gallery-item .fallback-icon{
+  font-size:60px;
+  opacity:0.3;
+  display:none;
+}
+
+/* ── CONTACT ──────────────────────────────────────────────── */
+#sec-contact{}
+.contact-layout{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:40px;
+}
+.contact-item{
+  display:flex;align-items:flex-start;gap:16px;
+  padding:20px 0;border-bottom:1px solid var(--line);
+}
+.contact-item:last-child{border-bottom:none;}
+.contact-icon{font-size:20px;margin-top:2px;}
+.contact-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:4px;}
+.contact-value{font-size:14px;color:var(--text);}
+.contact-value a{color:var(--text);text-decoration:none;}
+.contact-value a:hover{color:var(--red);}
+
+.social-row{display:flex;gap:10px;margin-top:20px;}
+.social-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 16px;border-radius:8px;
+  border:1px solid var(--line);
+  color:var(--muted);font-size:13px;text-decoration:none;
+  transition:all .2s;
+}
+.social-btn:hover{border-color:var(--red);color:var(--red);}
+
+.slogan-box{
+  margin-top:40px;padding:28px;
+  border:1px solid var(--line);border-radius:14px;
+  background:var(--card);
+}
+.slogan-box p{
+  font-size:18px;font-style:italic;
+  color:var(--muted);line-height:1.8;
+}
+.slogan-box p + p{margin-top:10px;}
+
+/* ── FOOTER ──────────────────────────────────────────────── */
+footer{
+  padding:24px 6%;
+  border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:12px;
+}
+footer p{font-size:12px;color:var(--muted);}
+footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media(max-width:900px){
+  .about-layout,.contact-layout,.grid-2,.grid-3{grid-template-columns:1fr;}
+  .progress-sidebar{display:none;}
+  .nav-burger{display:block;}
+  nav.desktop-nav{display:none;}
+  .gallery-grid{grid-template-columns:1fr 1fr;}
+  .hero-stats{grid-template-columns:1fr 1fr;}
+  .lang-switcher{display:none;}
+  .principle-card{width:160px;}
+  .expand-details-inner .detail-grid{grid-template-columns:1fr;}
+}
+@media(max-width:560px){
+  .section{padding:100px 5% 60px;}
+  .gallery-grid{grid-template-columns:1fr 1fr;}
+  .hero-stats{grid-template-columns:1fr 1fr;gap:10px;}
+  .hero-stat{padding:14px 10px;}
+  .hero-stat .num{font-size:1.4rem;}
+  .principle-card{width:140px;}
+  .principle-card .principle-name{font-size:12px;}
+}
+
+/* ── FADE-IN ANIM ─────────────────────────────────────────── */
+.fade-up{
+  opacity:0;
+  transform:translateY(28px);
+  transition:opacity .6s ease, transform .6s ease;
+}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+
+/* ── EXPAND ANIMATIONS ────────────────────────────────────── */
+@keyframes slideDown{
+  from{
+    opacity:0;
+    transform:translateY(-10px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+.expand-details-inner{
+  animation:slideDown .4s ease forwards;
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div style="width:60px;height:60px;position:relative;">
+    <div style="position:absolute;width:20%;height:70%;top:15%;left:40%;background:var(--red);border-radius:3px;"></div>
+    <div style="position:absolute;width:70%;height:20%;top:40%;left:15%;background:var(--red);border-radius:3px;"></div>
+  </div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+  <div class="loader-text">Harar Red Cross Society | ሃራር ቀይ መስቀል ማህበር</div>
+  <div class="loader-corners">
+    <span>Humanitarian System</span>
+    <span>Harar, Ethiopia &nbsp;·&nbsp; Est. 1975</span>
+  </div>
+</div>
+
+<!-- DARK BASE LAYER -->
+<div id="dark-bg"></div>
+
+<!-- 3D BACKGROUND CANVAS -->
+<canvas id="bg"></canvas>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-cross"></div>
+    Harar Red Cross
+  </div>
+  <div class="header-right">
+    <nav class="desktop-nav">
+      <a href="#sec-home" class="nav-item active" data-en="Home" data-am="መነሻ">Home</a>
+      <a href="#sec-about" class="nav-item" data-en="About" data-am="ስለኛ">About</a>
+      <a href="#sec-services" class="nav-item" data-en="Services" data-am="አገልግሎቶች">Services</a>
+      <a href="#sec-prep" class="nav-item" data-en="Preparedness" data-am="ዝግጁነት">Preparedness</a>
+      <a href="#sec-news" class="nav-item" data-en="News" data-am="ዜና">News</a>
+      <a href="#sec-gallery" class="nav-item" data-en="Gallery" data-am="ምስሎች">Gallery</a>
+      <a href="#sec-contact" class="nav-item nav-cta" data-en="Contact Us →" data-am="አግኙን →">Contact Us →</a>
+    </nav>
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
+      <button class="lang-btn" onclick="setLanguage('am')">አማ</button>
+    </div>
+    <button class="nav-burger" id="burger-btn">☰</button>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobile-nav">
+  <button class="mobile-nav-close" id="close-nav">✕</button>
+  <a href="#sec-home" onclick="closeMobileNav()" data-en="Home" data-am="መነሻ">Home</a>
+  <a href="#sec-about" onclick="closeMobileNav()" data-en="About" data-am="ስለኛ">About</a>
+  <a href="#sec-services" onclick="closeMobileNav()" data-en="Services" data-am="አገልግሎቶች">Services</a>
+  <a href="#sec-prep" onclick="closeMobileNav()" data-en="Preparedness" data-am="ዝግጁነት">Preparedness</a>
+  <a href="#sec-news" onclick="closeMobileNav()" data-en="News" data-am="ዜና">News</a>
+  <a href="#sec-gallery" onclick="closeMobileNav()" data-en="Gallery" data-am="ምስሎች">Gallery</a>
+  <a href="#sec-contact" onclick="closeMobileNav()" data-en="Contact" data-am="አግኙን">Contact</a>
+  <div class="mobile-lang">
+    <button class="lang-btn active" onclick="setLanguage('en');closeMobileNav();">English</button>
+    <button class="lang-btn" onclick="setLanguage('am');closeMobileNav();">አማርኛ</button>
+  </div>
+</div>
+
+<!-- PROGRESS SIDEBAR -->
+<aside class="progress-sidebar" id="progress-sidebar">
+  <div class="prog-item">
+    <a href="#sec-home" class="prog-link">01</a>
+    <div class="prog-dot active" id="dot-0"></div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-0"></div></div>
+  <div class="prog-item">
+    <a href="#sec-about" class="prog-link">02</a>
+    <div class="prog-dot" id="dot-1"></div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-1"></div></div>
+  <div class="prog-item">
+    <a href="#sec-services" class="prog-link">03</a>
+    <div class="prog-dot" id="dot-2"></div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-2"></div></div>
+  <div class="prog-item">
+    <a href="#sec-prep" class="prog-link">04</a>
+    <div class="prog-dot" id="dot-3"></div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-3"></div></div>
+  <div class="prog-item">
+    <a href="#sec-news" class="prog-link">05</a>
+    <div class="prog-dot" id="dot-4"></div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-4"></div></div>
+  <div class="prog-item">
+    <a href="#sec-gallery" class="prog-link">06</a>
+    <div class="prog-dot" id="dot-5"></div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-5"></div></div>
+  <div class="prog-item">
+    <a href="#sec-contact" class="prog-link">07</a>
+    <div class="prog-dot" id="dot-6"></div>
+  </div>
+</aside>
+
+<!-- ═══════════════════ SECTION 01 — HOME ════════════════════ -->
+<section class="section" id="sec-home">
+  <div class="hero-bg-img"></div>
+  <div class="section-inner hero-content">
+    <div class="hero-tag">Humanitarian System — Harar Region</div>
+    <h1 class="hero-title">
+      Humanity<br/><span class="red">First,</span> Always.
+    </h1>
+    <p class="hero-desc" data-en="The Harar Red Cross Society is a humanitarian organization operating in the Harar Region of Ethiopia. We save lives, provide emergency assistance, support disaster response, and strengthen community resilience through health and safety programs, including pharmacy services and essential drug supply."
+        data-am="የሃራር ቀይ መስቀል ማህበር በኢትዮጵያ ሃራር ክልል ውስጥ የሚሰራ የሰብአዊ ድርጅት ነው። ህይወትን እናድናለን፣ የአደጋ ጊዜ እርዳታ እንሰጣለን፣ የአደጋ ምላሽን እንደግፋለን እንዲሁም የፋርማሲ አገልግሎቶችን እና አስፈላጊ መድሃኒቶችን ጨምሮ በጤና እና ደህንነት ፕሮግራሞች የህብረተሰብን የመቋቋም አቅም እናጠናክራለን።">
+      The Harar Red Cross Society is a humanitarian organization operating in the Harar Region of Ethiopia. We save lives, provide emergency assistance, support disaster response, and strengthen community resilience through health and safety programs, including pharmacy services and essential drug supply.
+    </p>
+    <div class="btn-row">
+      <a href="#sec-services" class="btn btn-primary" data-en="Our Services →" data-am="አገልግሎቶቻችን →">Our Services →</a>
+      <a href="#sec-about" class="btn btn-outline" data-en="Learn More" data-am="ተጨማሪ ይወቁ">Learn More</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="num" data-en="122" data-am="122">122</span>
+        <span class="label" data-en="Active Volunteers" data-am="ንቁ በጎ ፈቃደኞች">Active Volunteers</span>
+      </div>
+      <div class="hero-stat">
+        <span class="num" data-en="3,996" data-am="3,996">3,996</span>
+        <span class="label" data-en="Members" data-am="አባላት">Members</span>
+      </div>
+      <div class="hero-stat">
+        <span class="num" data-en="24/7" data-am="24/7">24/7</span>
+        <span class="label" data-en="Emergency Services" data-am="የአደጋ ጊዜ አገልግሎቶች">Emergency Services</span>
+      </div>
+      <div class="hero-stat">
+        <span class="num" data-en="50+" data-am="50+">50+</span>
+        <span class="label" data-en="Years of Service" data-am="ዓመታት አገልግሎት">Years of Service</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION 02 — ABOUT ════════════════════ -->
+<section class="section" id="sec-about">
+  <div class="section-inner">
+    <div class="about-layout">
+      <div class="fade-up">
+        <div class="eyebrow" data-en="Who We Are" data-am="እኛ ማን ነን">Who We Are</div>
+        <h2 class="section-title" data-en="About the<br/><span>Harar Branch</span>" data-am="ስለ <br/><span>ሃራር ቅርንጫፍ</span>">About the<br/><span>Harar Branch</span></h2>
+        <p class="section-lead" data-en="Founded in 1975, the Harar Red Cross Society is a branch of the <strong>Ethiopian Red Cross Society</strong> and the broader International Red Cross and Red Crescent Movement. We operate with strict neutrality, impartiality, and independence to serve all people in need."
+           data-am="እ.ኤ.አ. በ1975 የተቋቋመው የሃራር ቀይ መስቀል ማህበር የ<strong>ኢትዮጵያ ቀይ መስቀል ማህበር</strong> እና የአለም አቀፍ ቀይ መስቀል እና ቀይ ጨረቃ ንቅናቄ አካል ነው። ሁሉንም ተቸጋሪ ሰዎች ለማገልገል በጥብቅ ገለልተኛ፣ ፍትሃዊ እና ገለልተኛ በሆነ መንገድ እንሰራለን።">
+          Founded in 1975, the Harar Red Cross Society is a branch of the <strong>Ethiopian Red Cross Society</strong> and the broader International Red Cross and Red Crescent Movement. We operate with strict neutrality, impartiality, and independence to serve all people in need.
+        </p>
+        <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:28px;" data-en="Our teams provide humanitarian aid in emergencies and disasters, run first-aid and community education programmes, and work tirelessly to alleviate human suffering across the Harar region. We also provide pharmacy services and essential medicines at affordable prices."
+           data-am="ቡድኖቻችን በአደጋ እና በድንገተኛ አደጋዎች ሰብአዊ እርዳታ ይሰጣሉ፣ የመጀመሪያ እርዳታ እና የማህበረሰብ ትምህርት ፕሮግራሞችን ያካሂዳሉ፣ እንዲሁም በሃራር ክልል ውስጥ የሰውን ስቃይ ለማቃለል ያለማቋረጥ ይሰራሉ። እንዲሁም የፋርማሲ አገልግሎቶችን እና አስፈላጊ መድሃኒቶችን በተመጣጣኝ ዋጋ እናቀርባለን።">
+          Our teams provide humanitarian aid in emergencies and disasters, run first-aid and community education programmes, and work tirelessly to alleviate human suffering across the Harar region. We also provide pharmacy services and essential medicines at affordable prices.
+        </p>
+        <div class="sub-label" style="margin-bottom:12px;" data-en="Mission &amp; Vision" data-am="ተልዕኮ እና ራዕይ">Mission &amp; Vision</div>
+        <div class="grid-2" style="margin-bottom:28px;">
+          <div class="card">
+            <h3 data-en="Mission" data-am="ተልዕኮ">Mission</h3>
+            <p data-en="Prevent and alleviate human suffering and protect life and dignity in the Harar region." data-am="በሃራር ክልል የሰውን ስቃይ መከላከል እና ማቃለል እንዲሁም ህይወትን እና ክብርን መጠበቅ።">Prevent and alleviate human suffering and protect life and dignity in the Harar region.</p>
+          </div>
+          <div class="card">
+            <h3 data-en="Vision" data-am="ራዕይ">Vision</h3>
+            <p data-en="A resilient Harar community where every individual has access to essential emergency services and medicines." data-am="የተቋቋመ የሃራር ማህበረሰብ ሁሉም ግለሰብ አስፈላጊ የአደጋ ጊዜ አገልግሎቶችን እና መድሃኒቶችን የሚያገኝበት።">A resilient Harar community where every individual has access to essential emergency services and medicines.</p>
+          </div>
+        </div>
+
+        <!-- ─── CORE PRINCIPLES CAROUSEL ─── -->
+        <div class="sub-label" data-en="Core Principles" data-am="መሰረታዊ መርሆች">Core Principles</div>
+        <div class="principles-carousel">
+          <div class="principles-track">
+            <!-- Set 1 -->
+            <div class="principle-card">
+              <span class="principle-icon">❤️</span>
+              <span class="principle-name" data-en="Humanity" data-am="ሰብአዊነት">Humanity</span>
+              <span class="principle-meaning" data-en="Protect life &amp; health" data-am="ህይወት እና ጤናን መጠበቅ">Protect life &amp; health</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">⚖️</span>
+              <span class="principle-name" data-en="Impartiality" data-am="ፍትሃዊነት">Impartiality</span>
+              <span class="principle-meaning" data-en="No discrimination" data-am="ምንም አድልዎ የለም">No discrimination</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">🕊️</span>
+              <span class="principle-name" data-en="Neutrality" data-am="ገለልተኝነት">Neutrality</span>
+              <span class="principle-meaning" data-en="No taking sides" data-am="ጎን አለመያዝ">No taking sides</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">🔗</span>
+              <span class="principle-name" data-en="Independence" data-am="ነጻነት">Independence</span>
+              <span class="principle-meaning" data-en="Autonomous action" data-am="ራስን በራስ የማስተዳደር">Autonomous action</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">🤝</span>
+              <span class="principle-name" data-en="Voluntary Service" data-am="በጎ ፈቃድ አገልግሎት">Voluntary Service</span>
+              <span class="principle-meaning" data-en="Freewill to serve" data-am="በፈቃድ ማገልገል">Freewill to serve</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">🤲</span>
+              <span class="principle-name" data-en="Unity" data-am="አንድነት">Unity</span>
+              <span class="principle-meaning" data-en="One movement" data-am="አንድ ንቅናቄ">One movement</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">🌍</span>
+              <span class="principle-name" data-en="Universality" data-am="ሁለንተናዊነት">Universality</span>
+              <span class="principle-meaning" data-en="Global solidarity" data-am="ዓለም አቀፍ አንድነት">Global solidarity</span>
+            </div>
+            <!-- Set 2 (duplicate for seamless looping) -->
+            <div class="principle-card">
+              <span class="principle-icon">❤️</span>
+              <span class="principle-name" data-en="Humanity" data-am="ሰብአዊነት">Humanity</span>
+              <span class="principle-meaning" data-en="Protect life &amp; health" data-am="ህይወት እና ጤናን መጠበቅ">Protect life &amp; health</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">⚖️</span>
+              <span class="principle-name" data-en="Impartiality" data-am="ፍትሃዊነት">Impartiality</span>
+              <span class="principle-meaning" data-en="No discrimination" data-am="ምንም አድልዎ የለም">No discrimination</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">🕊️</span>
+              <span class="principle-name" data-en="Neutrality" data-am="ገለልተኝነት">Neutrality</span>
+              <span class="principle-meaning" data-en="No taking sides" data-am="ጎን አለመያዝ">No taking sides</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">🔗</span>
+              <span class="principle-name" data-en="Independence" data-am="ነጻነት">Independence</span>
+              <span class="principle-meaning" data-en="Autonomous action" data-am="ራስን በራስ የማስተዳደር">Autonomous action</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">🤝</span>
+              <span class="principle-name" data-en="Voluntary Service" data-am="በጎ ፈቃድ አገልግሎት">Voluntary Service</span>
+              <span class="principle-meaning" data-en="Freewill to serve" data-am="በፈቃድ ማገልገል">Freewill to serve</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">🤲</span>
+              <span class="principle-name" data-en="Unity" data-am="አንድነት">Unity</span>
+              <span class="principle-meaning" data-en="One movement" data-am="አንድ ንቅናቄ">One movement</span>
+            </div>
+            <div class="principle-card">
+              <span class="principle-icon">🌍</span>
+              <span class="principle-name" data-en="Universality" data-am="ሁለንተናዊነት">Universality</span>
+              <span class="principle-meaning" data-en="Global solidarity" data-am="ዓለም አቀፍ አንድነት">Global solidarity</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="about-img fade-up">
+        <span class="placeholder-icon">🏥</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION 03 — SERVICES ════════════════ -->
+<section class="section" id="sec-services">
+  <div class="section-inner">
+    <div class="eyebrow fade-up" data-en="What We Do" data-am="ምን እናደርጋለን">What We Do</div>
+    <h2 class="section-title fade-up" data-en="Services we<br/><span>provide</span>" data-am="የምንሰጣቸው<br/><span>አገልግሎቶች</span>">Services we<br/><span>provide</span></h2>
+    <p class="section-lead fade-up" data-en="Delivering critical humanitarian services across Harar and surrounding communities." data-am="በሃራር እና በአካባቢው ማህበረሰቦች ውስጥ ወሳኝ ሰብአዊ አገልግሎቶችን መስጠት።">Delivering critical humanitarian services across Harar and surrounding communities.</p>
+    <div class="grid-auto fade-up">
+      
+      <!-- 1. EMERGENCY AMBULANCE SERVICES -->
+      <div class="card service-expandable" onclick="toggleExpand(this)">
+        <div class="card-content">
+          <div class="card-icon">🚑</div>
+          <h3 data-en="Emergency Ambulance Services" data-am="የአደጋ ጊዜ አምቡላንስ አገልግሎቶች">Emergency Ambulance Services</h3>
+          <p data-en="Rapid medical transport with trained paramedics available 24/7 across the Harar region." data-am="በሃራር ክልል በ24/7 የሚገኙ የሰለጠኑ ፓራሜዲኮች ፈጣን የህክምና መጓጓዣ።">Rapid medical transport with trained paramedics available 24/7 across the Harar region.</p>
+          <span class="expand-toggle" data-en="Tap to learn more ▼" data-am="ተጨማሪ ለማወቅ ይንኩ ▼"><span class="arrow">▼</span></span>
+        </div>
+        <div class="expand-details">
+          <div class="expand-details-inner">
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="Our Emergency Ambulance Service provides fast, reliable, and life-saving medical transport for patients in critical condition across eastern and central Ethiopia. We are committed to ensuring that every patient receives timely care during emergencies, with fully equipped ambulances and trained medical personnel ready 24/7."
+               data-am="የእኛ የአደጋ ጊዜ አምቡላንስ አገልግሎት በምስራቅ እና መካከለኛው ኢትዮጵያ ውስጥ ለአደጋ የተጋለጡ ህመምተኞች ፈጣን፣ አስተማማኝ እና ህይወት አድን የህክምና መጓጓዣ ይሰጣል። ሙሉ የታጠቁ አምቡላንሶች እና የሰለጠኑ የህክምና ባለሙያዎች 24/7 ዝግጁ ሆነው በአደጋ ጊዜ ሁሉ ህመምተኞች ወቅታዊ እርዳታ እንዲያገኙ ለማረጋገጥ ቆርጠናል።">
+              Our Emergency Ambulance Service provides fast, reliable, and life-saving medical transport for patients in critical condition across eastern and central Ethiopia. We are committed to ensuring that every patient receives timely care during emergencies, with fully equipped ambulances and trained medical personnel ready 24/7.
+            </p>
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="We operate a regional and intercity referral system connecting Jijiga, Harar, and Addis Ababa, ensuring smooth and safe patient transfer between hospitals and specialized medical centers. Whether it is an accident, sudden illness, or urgent medical referral, our team ensures rapid response and professional care throughout the journey."
+               data-am="እኛ ጅጅጋን፣ ሃራርን እና አዲስ አበባን የሚያገናኝ የክልል እና የከተማ መካከል የማመሳከሪያ ስርዓት እንሰራለን፣ ይህም በሆስፒታሎች እና ልዩ የህክምና ማእከላት መካከል ለስላሳ እና ደህንነቱ የተጠበቀ የታካሚ ማስተላለፍን ያረጋግጣል። አደጋ፣ ድንገተኛ ህመም ወይም አስቸኳይ የህክምና ማመሳከሪያ ቢሆን፣ ቡድናችን ፈጣን ምላሽ እና በጉዞ ሙሉ ሙያዊ እንክብካቤ ያረጋግጣል።">
+              We operate a regional and intercity referral system connecting Jijiga, Harar, and Addis Ababa, ensuring smooth and safe patient transfer between hospitals and specialized medical centers. Whether it is an accident, sudden illness, or urgent medical referral, our team ensures rapid response and professional care throughout the journey.
+            </p>
+            <strong style="color:var(--text);font-size:14px;display:block;margin:12px 0 6px;" data-en="Key Features:" data-am="ቁልፍ ባህሪያት:">Key Features:</strong>
+            <ul class="feature-list">
+              <li data-en="24/7 emergency response and ambulance dispatch" data-am="24/7 የአደጋ ጊዜ ምላሽ እና አምቡላንስ መላክ">24/7 emergency response and ambulance dispatch</li>
+              <li data-en="Fully equipped ambulances with oxygen, monitoring, and first-aid support" data-am="ሙሉ የታጠቁ አምቡላንሶች ኦክስጅን፣ ክትትል እና የመጀመሪያ እርዳታ ድጋፍ">Fully equipped ambulances with oxygen, monitoring, and first-aid support</li>
+              <li data-en="Trained EMTs and emergency medical staff on board" data-am="የሰለጠኑ EMTs እና የአደጋ ጊዜ የህክምና ሰራተኞች በአምቡላንሱ ውስጥ">Trained EMTs and emergency medical staff on board</li>
+              <li data-en="Safe long-distance patient transfer between cities" data-am="በከተሞች መካከል ደህንነቱ የተጠበቀ የረጅም ርቀት ታካሚ ማስተላለፍ">Safe long-distance patient transfer between cities</li>
+              <li data-en="Continuous monitoring during transport" data-am="በመጓጓዣ ወቅት ቀጣይ ክትትል">Continuous monitoring during transport</li>
+            </ul>
+            <strong style="color:var(--text);font-size:14px;display:block;margin:12px 0 6px;" data-en="Referral Coverage:" data-am="የማመሳከሪያ ሽፋን:">Referral Coverage:</strong>
+            <div>
+              <span class="coverage-tag">Jijiga → Addis Ababa</span>
+              <span class="coverage-tag">Harar → Addis Ababa</span>
+              <span class="coverage-tag">Somali &amp; Harari Regions</span>
+            </div>
+            <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:12px;" data-en="Our mission is to bridge the gap between regional healthcare facilities and advanced hospitals in Addis Ababa, ensuring that patients reach higher-level care quickly, safely, and with dignity."
+               data-am="ተልዕኳችን በክልል የጤና ተቋማት እና በአዲስ አበባ በሚገኙ የላቀ ሆስፒታሎች መካከል ያለውን ክፍተት ማስተካከል ነው፣ ይህም ህመምተኞች ወደ ከፍተኛ ደረጃ እንክብካቤ በፍጥነት፣ በደህና እና በክብር እንዲደርሱ ማድረግ ነው።">
+              Our mission is to bridge the gap between regional healthcare facilities and advanced hospitals in Addis Ababa, ensuring that patients reach higher-level care quickly, safely, and with dignity.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. PHARMACY & ESSENTIAL DRUGS -->
+      <div class="card service-expandable" onclick="toggleExpand(this)">
+        <div class="card-content">
+          <div class="card-icon">💊</div>
+          <h3 data-en="Pharmacy &amp; Essential Drugs" data-am="ፋርማሲ እና አስፈላጊ መድሃኒቶች">Pharmacy &amp; Essential Drugs</h3>
+          <p data-en="Safe, affordable, and quality essential medicines for the community." data-am="ለህብረተሰቡ ደህንነቱ የተጠበቀ፣ ተመጣጣኝ እና ጥራት ያለው አስፈላጊ መድሃኒቶች።">Safe, affordable, and quality essential medicines for the community.</p>
+          <span class="expand-toggle" data-en="Tap to learn more ▼" data-am="ተጨማሪ ለማወቅ ይንኩ ▼"><span class="arrow">▼</span></span>
+        </div>
+        <div class="expand-details">
+          <div class="expand-details-inner">
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The Harar Red Cross Society operates its own pharmacy to ensure access to safe, affordable, and quality essential medicines for the community. The pharmacy plays an important role in supporting patients who receive care through our services, including emergency and referral cases."
+               data-am="የሃራር ቀይ መስቀል ማህበር ለህብረተሰቡ ደህንነቱ የተጠበቀ፣ ተመጣጣኝ እና ጥራት ያለው አስፈላጊ መድሃኒቶችን ለማግኘት የራሱን ፋርማሲ ይሰራል። ፋርማሲው በአገልግሎቶቻችን አማካኝነት እንክብካቤ የሚያገኙ ታካሚዎችን በመደገፍ ረገድ ትልቅ ሚና ይጫወታል።">
+              The Harar Red Cross Society operates its own pharmacy to ensure access to safe, affordable, and quality essential medicines for the community. The pharmacy plays an important role in supporting patients who receive care through our services, including emergency and referral cases.
+            </p>
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="It is stocked with essential drugs that meet basic healthcare needs, helping to improve access to treatment for common illnesses and emergency conditions. Our pharmacy works in line with healthcare standards to ensure proper dispensing and safe use of all medications."
+               data-am="መሰረታዊ የጤና እንክብካቤ ፍላጎቶችን የሚያሟሉ አስፈላጊ መድሃኒቶች ተከማችተዋል፣ ይህም ለተለመዱ ህመሞች እና የአደጋ ጊዜ ሁኔታዎች የህክምና አገልግሎት ተደራሽነትን ለማሻሻል ይረዳል። ፋርማሲያችን ሁሉንም መድሃኒቶች በአግባቡ ማከፋፈል እና ደህንነቱ የተጠበቀ አጠቃቀምን ለማረጋገጥ ከጤና አጠባበቅ ደረጃዎች ጋር በሚስማማ መልኩ ይሰራል።">
+              It is stocked with essential drugs that meet basic healthcare needs, helping to improve access to treatment for common illnesses and emergency conditions. Our pharmacy works in line with healthcare standards to ensure proper dispensing and safe use of all medications.
+            </p>
+            <strong style="color:var(--text);font-size:14px;display:block;margin:12px 0 6px;" data-en="Key Services:" data-am="ቁልፍ አገልግሎቶች:">Key Services:</strong>
+            <ul class="feature-list">
+              <li data-en="Provision of essential and life-saving medicines" data-am="አስፈላጊ እና ህይወት አድን መድሃኒቶችን ማቅረብ">Provision of essential and life-saving medicines</li>
+              <li data-en="Support for emergency and referral patients" data-am="ለአደጋ ጊዜ እና ለማመሳከሪያ ታካሚዎች ድጋፍ">Support for emergency and referral patients</li>
+              <li data-en="Safe and regulated drug dispensing" data-am="ደህንነቱ የተጠበቀ እና ቁጥጥር የሚደረግበት የመድሃኒት ስርጭት">Safe and regulated drug dispensing</li>
+              <li data-en="Affordable access to basic healthcare supplies" data-am="መሰረታዊ የጤና አቅርቦቶችን በተመጣጣኝ ዋጋ ማግኘት">Affordable access to basic healthcare supplies</li>
+            </ul>
+            <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:12px;padding:12px;background:var(--red-glow);border-radius:8px;border:1px solid rgba(214,40,40,0.2);" data-en="Through its pharmacy services, the Harar Red Cross Society strengthens community health by making essential drugs more accessible and supporting continuous patient care."
+               data-am="በፋርማሲ አገልግሎቶቹ፣ የሃራር ቀይ መስቀል ማህበር አስፈላጊ መድሃኒቶችን ተደራሽ በማድረግ እና ቀጣይ የታካሚ እንክብካቤን በመደገፍ የህብረተሰቡን ጤና ያጠናክራል።">
+              Through its pharmacy services, the Harar Red Cross Society strengthens community health by making essential drugs more accessible and supporting continuous patient care.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. FIRST AID TRAINING -->
+      <div class="card service-expandable" onclick="toggleExpand(this)">
+        <div class="card-content">
+          <div class="card-icon">⛑️</div>
+          <h3 data-en="First Aid Training" data-am="የመጀመሪያ እርዳታ ስልጠና">First Aid Training</h3>
+          <p data-en="Essential life-saving skills taught by certified instructors — open to all." data-am="አስፈላጊ ህይወት አድን ክህሎቶች በሰለጠኑ አስተማሪዎች — ለሁሉም ክፍት ነው።">Essential life-saving skills taught by certified instructors — open to all.</p>
+          <span class="expand-toggle" data-en="Tap to learn more ▼" data-am="ተጨማሪ ለማወቅ ይንኩ ▼"><span class="arrow">▼</span></span>
+        </div>
+        <div class="expand-details">
+          <div class="expand-details-inner">
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The First Aid Training program at the Harar Red Cross Society teaches essential life-saving skills to help people respond quickly during emergencies before medical help arrives."
+               data-am="በሃራር ቀይ መስቀል ማህበር የመጀመሪያ እርዳታ ስልጠና ፕሮግራም የህክምና እርዳታ ከመድረሱ በፊት ሰዎች በአደጋ ጊዜ በፍጥነት ምላሽ እንዲሰጡ ለመርዳት አስፈላጊ ህይወት አድን ክህሎቶችን ያስተምራል።">
+              The First Aid Training program at the Harar Red Cross Society teaches essential life-saving skills to help people respond quickly during emergencies before medical help arrives.
+            </p>
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="Participants learn how to handle common situations such as bleeding, burns, fractures, choking, shock, and unconsciousness through practical, hands-on training led by certified instructors."
+               data-am="ተሳታፊዎች እንደ ደም መፍሰስ፣ ቃጠሎ፣ ስብራት፣ መታፈን፣ ድንጋጤ እና ራስን መሳት ያሉ የተለመዱ ሁኔታዎችን በተግባራዊ፣ በእጅ በሚሰጥ ስልጠና በሰለጠኑ አስተማሪዎች እንዴት መያዝ እንዳለባቸው ይማራሉ።">
+              Participants learn how to handle common situations such as bleeding, burns, fractures, choking, shock, and unconsciousness through practical, hands-on training led by certified instructors.
+            </p>
+            <strong style="color:var(--text);font-size:14px;display:block;margin:12px 0 6px;" data-en="Key Areas Covered:" data-am="የተሸፈኑ ቁልፍ ቦታዎች:">Key Areas Covered:</strong>
+            <ul class="feature-list">
+              <li data-en="Basic first aid and CPR" data-am="መሰረታዊ የመጀመሪያ እርዳታ እና ሲፒአር">Basic first aid and CPR</li>
+              <li data-en="Emergency response skills" data-am="የአደጋ ጊዜ ምላሽ ክህሎቶች">Emergency response skills</li>
+              <li data-en="Injury management (cuts, burns, fractures)" data-am="የጉዳት አያያዝ (ቁስሎች፣ ቃጠሎዎች፣ ስብራቶች)">Injury management (cuts, burns, fractures)</li>
+              <li data-en="Safe patient handling" data-am="ደህንነቱ የተጠበቀ ታካሚ አያያዝ">Safe patient handling</li>
+            </ul>
+            <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:12px;padding:12px;background:var(--red-glow);border-radius:8px;border:1px solid rgba(214,40,40,0.2);" data-en="This training is open to students, workers, drivers, and community members, helping build a safer community where more people are prepared to save lives in critical situations."
+               data-am="ይህ ስልጠና ለተማሪዎች፣ ለሰራተኞች፣ ለአሽከርካሪዎች እና ለማህበረሰብ አባላት ክፍት ነው፣ ይህም ብዙ ሰዎች በአስቸጋሪ ሁኔታዎች ህይወት ለማዳን የሚዘጋጁበትን ደህንነቱ የተጠበቀ ማህበረሰብ ለመገንባት ይረዳል።">
+              This training is open to students, workers, drivers, and community members, helping build a safer community where more people are prepared to save lives in critical situations.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. DISASTER RESPONSE -->
+      <div class="card service-expandable" onclick="toggleExpand(this)">
+        <div class="card-content">
+          <div class="card-icon">🌍</div>
+          <h3 data-en="Disaster Response" data-am="የአደጋ ምላሽ">Disaster Response</h3>
+          <p data-en="Rapid emergency response to disasters — <span class=\"stat-highlight\">10+</span> major emergencies responded to." data-am="ለአደጋዎች ፈጣን የአደጋ ጊዜ ምላሽ — <span class=\"stat-highlight\">10+</span> ዋና ዋና ድንገተኛ አደጋዎች ምላሽ ተሰጥቷል።">Rapid emergency response to disasters — <span class="stat-highlight">10+</span> major emergencies responded to.</p>
+          <span class="expand-toggle" data-en="Tap to learn more ▼" data-am="ተጨማሪ ለማወቅ ይንኩ ▼"><span class="arrow">▼</span></span>
+        </div>
+        <div class="expand-details">
+          <div class="expand-details-inner">
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The Harar Red Cross Society has developed an effective disaster response system, successfully responding to <strong>over 10 major emergencies and disasters</strong> in the region. These include accidents, floods, fire incidents, and other humanitarian crises affecting vulnerable communities."
+               data-am="የሃራር ቀይ መስቀል ማህበር ውጤታማ የአደጋ ምላሽ ስርዓት አዘጋጅቷል፣ በክልሉ ውስጥ ከ<strong>10 በላይ ዋና ዋና ድንገተኛ አደጋዎች እና አደጋዎች</strong> ምላሽ በመስጠት ስኬታማ ሆኗል። እነዚህም አደጋዎች፣ ጎርፍ፣ የእሳት አደጋዎች እና ተጋላጭ ማህበረሰቦችን የሚነኩ ሌሎች ሰብአዊ ቀውሶችን ያጠቃልላል።">
+              The Harar Red Cross Society has developed an effective disaster response system, successfully responding to <strong>over 10 major emergencies and disasters</strong> in the region. These include accidents, floods, fire incidents, and other humanitarian crises affecting vulnerable communities.
+            </p>
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="Our trained emergency teams work quickly to provide life-saving support, including first aid, emergency evacuation, relief distribution, and coordination with local health and government services."
+               data-am="የሰለጠኑ የአደጋ ጊዜ ቡድኖቻችን የመጀመሪያ እርዳታ፣ የአደጋ ጊዜ መልቀቅ፣ የእርዳታ ስርጭት እና ከአካባቢ ጤና እና መንግስት አገልግሎቶች ጋር ቅንጅትን ጨምሮ ህይወት አድን ድጋፍ ለመስጠት በፍጥነት ይሰራሉ።">
+              Our trained emergency teams work quickly to provide life-saving support, including first aid, emergency evacuation, relief distribution, and coordination with local health and government services.
+            </p>
+            <strong style="color:var(--text);font-size:14px;display:block;margin:12px 0 6px;" data-en="Key Services:" data-am="ቁልፍ አገልግሎቶች:">Key Services:</strong>
+            <ul class="feature-list">
+              <li data-en="Rapid emergency response to disasters" data-am="ለአደጋዎች ፈጣን የአደጋ ጊዜ ምላሽ">Rapid emergency response to disasters</li>
+              <li data-en="Search, rescue, and evacuation support" data-am="ፍለጋ፣ ማዳን እና መልቀቅ ድጋፍ">Search, rescue, and evacuation support</li>
+              <li data-en="Emergency medical assistance and first aid" data-am="የአደጋ ጊዜ የህክምና እርዳታ እና የመጀመሪያ እርዳታ">Emergency medical assistance and first aid</li>
+              <li data-en="Distribution of relief supplies to affected families" data-am="ለተጎዱ ቤተሰቦች የእርዳታ አቅርቦቶች ስርጭት">Distribution of relief supplies to affected families</li>
+              <li data-en="Coordination with local authorities and health facilities" data-am="ከአካባቢ ባለስልጣናት እና የጤና ተቋማት ጋር ቅንጅት">Coordination with local authorities and health facilities</li>
+            </ul>
+            <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:12px;padding:12px;background:var(--red-glow);border-radius:8px;border:1px solid rgba(214,40,40,0.2);" data-en="Through consistent and effective action, the Harar Red Cross Society continues to strengthen community resilience and reduce the impact of disasters across the region."
+               data-am="በተከታታይ እና ውጤታማ እርምጃ፣ የሃራር ቀይ መስቀል ማህበር የማህበረሰብን የመቋቋም አቅም ማጠናከር እና በክልሉ ውስጥ የአደጋዎችን ተፅእኖ መቀነሱን ቀጥሏል።">
+              Through consistent and effective action, the Harar Red Cross Society continues to strengthen community resilience and reduce the impact of disasters across the region.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. FAMILY REUNIFICATION -->
+      <div class="card service-expandable" onclick="toggleExpand(this)">
+        <div class="card-content">
+          <div class="card-icon">👨‍👩‍👧</div>
+          <h3 data-en="Family Reunification" data-am="የቤተሰብ መገናኘት">Family Reunification</h3>
+          <p data-en="Restoring hope — <span class=\"stat-highlight\">50+</span> families successfully reunited." data-am="ተስፋን መመለስ — <span class=\"stat-highlight\">50+</span> ቤተሰቦች በተሳካ ሁኔታ ተገናኝተዋል።">Restoring hope — <span class="stat-highlight">50+</span> families successfully reunited.</p>
+          <span class="expand-toggle" data-en="Tap to learn more ▼" data-am="ተጨማሪ ለማወቅ ይንኩ ▼"><span class="arrow">▼</span></span>
+        </div>
+        <div class="expand-details">
+          <div class="expand-details-inner">
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The Harar Red Cross Society provides Family Reunification services to help reconnect people who have been separated due to conflict, disasters, migration, or emergencies. This service plays a vital role in restoring hope and bringing families back together."
+               data-am="የሃራር ቀይ መስቀል ማህበር በግጭት፣ በአደጋ፣ በፍልሰት ወይም በድንገተኛ አደጋ ምክንያት የተለያዩ ሰዎችን እንደገና ለማገናኘት የቤተሰብ መገናኘት አገልግሎቶችን ይሰጣል። ይህ አገልግሎት ተስፋን ወደነበረበት ለመመለስ እና ቤተሰቦችን አንድ ላይ ለማምጣት ትልቅ ሚና ይጫወታል።">
+              The Harar Red Cross Society provides Family Reunification services to help reconnect people who have been separated due to conflict, disasters, migration, or emergencies. This service plays a vital role in restoring hope and bringing families back together.
+            </p>
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="So far, the program has successfully completed <strong>50+ family reunifications</strong>, helping individuals locate and reconnect with their loved ones through coordinated tracing and communication support."
+               data-am="እስካሁን ድረስ ፕሮግራሙ ከ<strong>50 በላይ የቤተሰብ መገናኘቶችን</strong> በተሳካ ሁኔታ አጠናቋል፣ በተቀናጀ ፍለጋ እና የመገናኛ ድጋፍ ግለሰቦች የሚወዷቸውን ሰዎች እንዲያገኙ እና እንደገና እንዲገናኙ አግዟል።">
+              So far, the program has successfully completed <strong>50+ family reunifications</strong>, helping individuals locate and reconnect with their loved ones through coordinated tracing and communication support.
+            </p>
+            <strong style="color:var(--text);font-size:14px;display:block;margin:12px 0 6px;" data-en="Key Services:" data-am="ቁልፍ አገልግሎቶች:">Key Services:</strong>
+            <ul class="feature-list">
+              <li data-en="Tracing missing family members" data-am="የጠፉ የቤተሰብ አባላትን መፈለግ">Tracing missing family members</li>
+              <li data-en="Reconnecting separated families" data-am="የተለያዩ ቤተሰቦችን እንደገና ማገናኘት">Reconnecting separated families</li>
+              <li data-en="Communication support between relatives" data-am="በዘመዶች መካከል የመገናኛ ድጋፍ">Communication support between relatives</li>
+              <li data-en="Assistance during migration and emergency separation" data-am="በፍልሰት እና በአደጋ ጊዜ መለያየት ወቅት እርዳታ">Assistance during migration and emergency separation</li>
+            </ul>
+            <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:12px;padding:12px;background:var(--red-glow);border-radius:8px;border:1px solid rgba(214,40,40,0.2);" data-en="Through this humanitarian effort, the Harar Red Cross Society continues to restore family bonds and support communities affected by separation and crisis."
+               data-am="በዚህ ሰብአዊ ጥረት፣ የሃራር ቀይ መስቀል ማህበር የቤተሰብ ትስስርን ወደነበረበት መመለሱን እና በመለያየት እና በቀውስ የተጎዱ ማህበረሰቦችን መደገፉን ቀጥሏል።">
+              Through this humanitarian effort, the Harar Red Cross Society continues to restore family bonds and support communities affected by separation and crisis.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. COMMUNITY EDUCATION -->
+      <div class="card service-expandable" onclick="toggleExpand(this)">
+        <div class="card-content">
+          <div class="card-icon">📚</div>
+          <h3 data-en="Community Education" data-am="የማህበረሰብ ትምህርት">Community Education</h3>
+          <p data-en="Empowering communities — <span class=\"stat-highlight\">15+</span> awareness campaigns in schools." data-am="ማህበረሰቦችን ማብቃት — <span class=\"stat-highlight\">15+</span> በትምህርት ቤቶች ውስጥ የግንዛቤ ዘመቻዎች።">Empowering communities — <span class="stat-highlight">15+</span> awareness campaigns in schools.</p>
+          <span class="expand-toggle" data-en="Tap to learn more ▼" data-am="ተጨማሪ ለማወቅ ይንኩ ▼"><span class="arrow">▼</span></span>
+        </div>
+        <div class="expand-details">
+          <div class="expand-details-inner">
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The Harar Red Cross Society runs Community Education programs to raise awareness on health, safety, and emergency preparedness across the region. These programs help people build knowledge and skills to prevent risks and respond effectively during emergencies."
+               data-am="የሃራር ቀይ መስቀል ማህበር በክልሉ ውስጥ ስለ ጤና፣ ደህንነት እና የአደጋ ጊዜ ዝግጁነት ግንዛቤን ለማሳደግ የማህበረሰብ ትምህርት ፕሮግራሞችን ያካሂዳል። እነዚህ ፕሮግራሞች ሰዎች አደጋዎችን ለመከላከል እና በአደጋ ጊዜ ውጤታማ ምላሽ ለመስጠት እውቀት እና ክህሎት እንዲገነቡ ይረዳሉ።">
+              The Harar Red Cross Society runs Community Education programs to raise awareness on health, safety, and emergency preparedness across the region. These programs help people build knowledge and skills to prevent risks and respond effectively during emergencies.
+            </p>
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The society has conducted <strong>15+ awareness campaigns in schools</strong>, reaching students and teachers with important lessons on first aid, hygiene, disaster preparedness, and safety practices."
+               data-am="ማህበሩ በትምህርት ቤቶች ውስጥ <strong>15+ የግንዛቤ ዘመቻዎችን</strong> አካሂዷል፣ ተማሪዎችን እና መምህራንን በመጀመሪያ እርዳታ፣ ንፅህና፣ የአደጋ ዝግጁነት እና የደህንነት ልምምዶች ላይ ጠቃሚ ትምህርቶችን አድርሷል።">
+              The society has conducted <strong>15+ awareness campaigns in schools</strong>, reaching students and teachers with important lessons on first aid, hygiene, disaster preparedness, and safety practices.
+            </p>
+            <strong style="color:var(--text);font-size:14px;display:block;margin:12px 0 6px;" data-en="Key Activities:" data-am="ቁልፍ ተግባራት:">Key Activities:</strong>
+            <ul class="feature-list">
+              <li data-en="School-based awareness campaigns" data-am="በትምህርት ቤት ላይ የተመሰረቱ የግንዛቤ ዘመቻዎች">School-based awareness campaigns</li>
+              <li data-en="Health and hygiene education" data-am="የጤና እና የንፅህና ትምህርት">Health and hygiene education</li>
+              <li data-en="Disaster preparedness training" data-am="የአደጋ ዝግጁነት ስልጠና">Disaster preparedness training</li>
+              <li data-en="First aid and safety awareness sessions" data-am="የመጀመሪያ እርዳታ እና የደህንነት ግንዛቤ ክፍለ ጊዜዎች">First aid and safety awareness sessions</li>
+            </ul>
+            <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:12px;padding:12px;background:var(--red-glow);border-radius:8px;border:1px solid rgba(214,40,40,0.2);" data-en="Through these campaigns, the Harar Red Cross Society empowers young people and communities to become more informed, responsible, and prepared for emergencies."
+               data-am="በእነዚህ ዘመቻዎች፣ የሃራር ቀይ መስቀል ማህበር ወጣቶችን እና ማህበረሰቦችን የበለጠ እውቀት ያላቸው፣ ሃላፊነት የሚሰማቸው እና ለአደጋ ጊዜ ዝግጁ እንዲሆኑ ያበረታታል።">
+              Through these campaigns, the Harar Red Cross Society empowers young people and communities to become more informed, responsible, and prepared for emergencies.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION 04 — PREPAREDNESS ════════════ -->
+<section class="section" id="sec-prep">
+  <div class="section-inner">
+    <div class="eyebrow fade-up" data-en="Be Ready" data-am="ዝግጁ ይሁኑ">Be Ready</div>
+    <h2 class="section-title fade-up" data-en="Disaster<br/><span>Preparedness</span>" data-am="ለአደጋ<br/><span>ዝግጁነት</span>">Disaster<br/><span>Preparedness</span></h2>
+    <p class="section-lead fade-up" data-en="Knowledge saves lives. Learn what to do before, during, and after common emergencies." data-am="እውቀት ህይወት ያድናል። ከተለመዱ ድንገተኛ አደጋዎች በፊት፣ በነበረበት ጊዜ እና በኋላ ምን ማድረግ እንዳለቦት ይማሩ።">Knowledge saves lives. Learn what to do before, during, and after common emergencies.</p>
+    <div class="prep-tabs fade-up">
+      <button class="prep-tab active" onclick="showPrep('floods',this)" data-en="🌊 Floods" data-am="🌊 ጎርፍ">🌊 Floods</button>
+      <button class="prep-tab" onclick="showPrep('fire',this)" data-en="🔥 Fire Safety" data-am="🔥 የእሳት ደህንነት">🔥 Fire Safety</button>
+      <button class="prep-tab" onclick="showPrep('firstaid',this)" data-en="🩺 First Aid" data-am="🩺 የመጀመሪያ እርዳታ">🩺 First Aid</button>
+      <button class="prep-tab" onclick="showPrep('general',this)" data-en="✅ General Tips" data-am="✅ አጠቃላይ ምክሮች">✅ General Tips</button>
+    </div>
+
+    <div class="prep-panel active" id="prep-floods">
+      <div class="prep-step">
+        <span class="prep-num">01</span>
+        <div data-en="<strong>Move to higher ground immediately</strong> — do not wait for official orders if water is rising fast." data-am="<strong>ወዲያውኑ ወደ ከፍተኛ ቦታ ይሂዱ</strong> — ውሃ በፍጥነት እየጨመረ ከሆነ ለኦፊሴላዊ ትዕዛዝ አይጠብቁ።"><strong>Move to higher ground immediately</strong> — do not wait for official orders if water is rising fast.</div>
+      </div>
+      <div class="prep-step">
+        <span class="prep-num">02</span>
+        <div data-en="<strong>Avoid walking in moving water</strong> — just 15 cm of fast-moving water can knock you down." data-am="<strong>በሚንቀሳቀስ ውሃ ውስጥ ከመራመድ ይቆጠቡ</strong> — 15 ሴንቲ ሜትር ፈጣን ውሃ ሊያደርቅዎት ይችላል።"><strong>Avoid walking in moving water</strong> — just 15 cm of fast-moving water can knock you down.</div>
+      </div>
+      <div class="prep-step">
+        <span class="prep-num">03</span>
+        <div data-en="<strong>Keep emergency kits ready</strong> — water, food, flashlight, first-aid, ID documents in a waterproof bag." data-am="<strong>የአደጋ ጊዜ መሳሪያዎችን ዝግጁ ያድርጉ</strong> — ውሃ፣ ምግብ፣ የእጅ ባትሪ፣ የመጀመሪያ እርዳታ፣ ውሃ በማይገባ ከረጢት ውስጥ የመታወቂያ ሰነዶች።"><strong>Keep emergency kits ready</strong> — water, food, flashlight, first-aid, ID documents in a waterproof bag.</div>
+      </div>
+      <div class="prep-step">
+        <span class="prep-num">04</span>
+        <div data-en="<strong>Follow local alerts</strong> — stay tuned to radio, TV, and community announcements." data-am="<strong>የአካባቢ ማስጠንቀቂያዎችን ይከተሉ</strong> — ለሬዲዮ፣ ቴሌቪዥን እና የማህበረሰብ ማስታወቂያዎች ይከታተሉ።"><strong>Follow local alerts</strong> — stay tuned to radio, TV, and community announcements.</div>
+      </div>
+      <div class="prep-step">
+        <span class="prep-num">05</span>
+        <div data-en="<strong>Do not return home until authorities say it is safe</strong> — floodwater can hide hazards and disease." data-am="<strong>ባለስልጣናት ደህና ነው እስካሉ ድረስ ወደ ቤት አይመለሱ</strong> — የጎርፍ ውሃ አደጋዎችን እና በሽታዎችን ሊደብቅ ይችላል።"><strong>Do not return home until authorities say it is safe</strong> — floodwater can hide hazards and disease.</div>
+      </div>
+    </div>
+
+    <div class="prep-panel" id="prep-fire">
+      <div class="prep-step"><span class="prep-num">01</span><div data-en="<strong>Install smoke detectors</strong> on every floor and test them monthly." data-am="<strong>የጭስ መመርመሪያዎችን</strong> በእያንዳንዱ ፎቅ ላይ ይጫኑ እና በየወሩ ይሞክሯቸው።"><strong>Install smoke detectors</strong> on every floor and test them monthly.</div></div>
+      <div class="prep-step"><span class="prep-num">02</span><div data-en="<strong>Keep fire extinguishers accessible</strong> in kitchens and common areas — know how to use them." data-am="<strong>የእሳት ማጥፊያዎችን ተደራሽ ያድርጉ</strong> በኩሽና እና በህዝብ ቦታዎች — እንዴት እንደሚጠቀሙ ይወቁ።"><strong>Keep fire extinguishers accessible</strong> in kitchens and common areas — know how to use them.</div></div>
+      <div class="prep-step"><span class="prep-num">03</span><div data-en="<strong>Plan and practise evacuation routes</strong> with your household at least twice a year." data-am="<strong>የማፈናቀል መንገዶችን ያቅዱ እና ይለማመዱ</strong> ከቤተሰብዎ ጋር በዓመት ቢያንስ ሁለት ጊዜ።"><strong>Plan and practise evacuation routes</strong> with your household at least twice a year.</div></div>
+      <div class="prep-step"><span class="prep-num">04</span><div data-en="<strong>Never use water on electrical fires</strong> — use a CO₂ or dry-powder extinguisher." data-am="<strong>በኤሌክትሪክ እሳት ላይ ውሃ በጭራሽ አይጠቀሙ</strong> — CO₂ ወይም ደረቅ ዱቄት ማጥፊያ ይጠቀሙ።"><strong>Never use water on electrical fires</strong> — use a CO₂ or dry-powder extinguisher.</div></div>
+      <div class="prep-step"><span class="prep-num">05</span><div data-en="<strong>Stay low when evacuating through smoke</strong> — cleaner air is near the floor." data-am="<strong>በጭስ ውስጥ በሚወጡበት ጊዜ ዝቅ ብለው ይቆዩ</strong> — ንጹህ አየር ከመሬት አጠገብ ነው።"><strong>Stay low when evacuating through smoke</strong> — cleaner air is near the floor.</div></div>
+    </div>
+
+    <div class="prep-panel" id="prep-firstaid">
+      <div class="prep-step"><span class="prep-num">01</span><div data-en="<strong>Learn CPR</strong> — chest compressions at 100–120 per minute can double survival chances." data-am="<strong>ሲፒአር ይማሩ</strong> — በደቂቃ ከ100–120 የደረት መጭመቅ የመትረፍ እድልን በእጥፍ ሊጨምር ይችላል።"><strong>Learn CPR</strong> — chest compressions at 100–120 per minute can double survival chances.</div></div>
+      <div class="prep-step"><span class="prep-num">02</span><div data-en="<strong>Control bleeding</strong> — apply firm, direct pressure with a clean cloth and do not remove it." data-am="<strong>የደም መፍሰስን ይቆጣጠሩ</strong> — በንጹህ ጨርቅ ጠንካራ ቀጥተኛ ግፊት ይጫኑ እና አያስወግዱት።"><strong>Control bleeding</strong> — apply firm, direct pressure with a clean cloth and do not remove it.</div></div>
+      <div class="prep-step"><span class="prep-num">03</span><div data-en="<strong>Treat burns</strong> — cool with running water for 20 minutes; do not use ice or butter." data-am="<strong>ቃጠሎችን ያክሙ</strong> — ለ20 ደቂቃዎች በሚፈስ ውሃ ያቀዘቅዙ; በረዶ ወይም ቅቤ አይጠቀሙ።"><strong>Treat burns</strong> — cool with running water for 20 minutes; do not use ice or butter.</div></div>
+      <div class="prep-step"><span class="prep-num">04</span><div data-en="<strong>Recovery position</strong> — place unconscious breathing casualties on their side to keep airway open." data-am="<strong>የማገገሚያ ቦታ</strong> — ራሳቸውን የሳቱ እና እስትንፋስ ያላቸውን ተጎጂዎች የአየር መተላለፊያ መንገድ ክፍት እንዲሆን በጎናቸው ላይ ያድርጉ።"><strong>Recovery position</strong> — place unconscious breathing casualties on their side to keep airway open.</div></div>
+      <div class="prep-step"><span class="prep-num">05</span><div data-en="<strong>Call for help immediately</strong> — ring +251 25 666 0527 or the nearest health facility." data-am="<strong>ወዲያውኑ እርዳታ ይጥሩ</strong> — +251 25 666 0527 ወይም በአቅራቢያዎ ያለውን የጤና ተቋም ይደውሉ።"><strong>Call for help immediately</strong> — ring +251 25 666 0527 or the nearest health facility.</div></div>
+    </div>
+
+    <div class="prep-panel" id="prep-general">
+      <div class="prep-step"><span class="prep-num">01</span><div data-en="<strong>Maintain a 72-hour emergency kit</strong> — water, food, medicine, torch, batteries, cash, and important documents." data-am="<strong>የ72 ሰዓት የአደጋ ጊዜ መሳሪያ ያስቀምጡ</strong> — ውሃ፣ ምግብ፣ መድሃኒት፣ የእጅ ባትሪ፣ ባትሪዎች፣ ገንዘብ እና አስፈላጊ ሰነዶች።"><strong>Maintain a 72-hour emergency kit</strong> — water, food, medicine, torch, batteries, cash, and important documents.</div></div>
+      <div class="prep-step"><span class="prep-num">02</span><div data-en="<strong>Create a family communication plan</strong> — agree on a meeting point and an out-of-area contact." data-am="<strong>የቤተሰብ መገናኛ እቅድ ይፍጠሩ</strong> — በመሰብሰቢያ ቦታ እና ከአካባቢ ውጭ በሆነ እውቂያ ላይ ይስማሙ።"><strong>Create a family communication plan</strong> — agree on a meeting point and an out-of-area contact.</div></div>
+      <div class="prep-step"><span class="prep-num">03</span><div data-en="<strong>Know your community's hazards</strong> — ask local authorities about flood zones, earthquake risks, and safe routes." data-am="<strong>የማህበረሰብዎን አደጋዎች ይወቁ</strong> — ስለ ጎርፍ አደጋ ቦታዎች፣ የመሬት መንቀጥቀጥ አደጋዎች እና ደህንነታቸው የተጠበቀ መንገዶች የአካባቢ ባለስልጣናትን ይጠይቁ።"><strong>Know your community's hazards</strong> — ask local authorities about flood zones, earthquake risks, and safe routes.</div></div>
+      <div class="prep-step"><span class="prep-num">04</span><div data-en="<strong>Stay informed</strong> — register for local emergency alerts and follow official channels." data-am="<strong>እውቀት ያግኙ</strong> — ለአካባቢ የአደጋ ጊዜ ማስጠንቀቂያዎች ይመዝገቡ እና ኦፊሴላዊ መንገዶችን ይከተሉ።"><strong>Stay informed</strong> — register for local emergency alerts and follow official channels.</div></div>
+      <div class="prep-step"><span class="prep-num">05</span><div data-en="<strong>Volunteer and train</strong> — join our next free first-aid course and help protect your neighbours." data-am="<strong>በጎ ፈቃደኛ ይሁኑ እና ያሰለጥኑ</strong> — በሚቀጥለው ነፃ የመጀመሪያ እርዳታ ኮርስ ይሳተፉ እና ጎረቤቶችዎን ለመጠበቅ ይረዱ።"><strong>Volunteer and train</strong> — join our next free first-aid course and help protect your neighbours.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION 05 — NEWS ════════════════════ -->
+<section class="section" id="sec-news">
+  <div class="section-inner">
+    <div class="eyebrow fade-up" data-en="Latest Updates" data-am="የቅርብ ጊዜ ዝማኔዎች">Latest Updates</div>
+    <h2 class="section-title fade-up" data-en="News &amp;<br/><span>Events</span>" data-am="ዜና እና<br/><span>ክስተቶች</span>">News &amp;<br/><span>Events</span></h2>
+    <div class="grid-auto fade-up">
+      <div class="card news-card">
+        <div class="news-badge" data-en="Blood Drive" data-am="የደም ልገሳ">Blood Drive</div>
+        <div class="news-date">15 July 2026</div>
+        <h3 data-en="Community Blood Donation Drive" data-am="የማህበረሰብ የደም ልገሳ ዘመቻ">Community Blood Donation Drive</h3>
+        <p data-en="Join us at Harar Community Centre. Every donation saves up to three lives. All blood types urgently needed." data-am="በሃራር ማህበረሰብ ማእከል ይሳተፉ። እያንዳንዱ ልገሳ እስከ ሶስት ህይወት ያድናል። ሁሉም የደም ዓይነቶች በአስቸኳይ ያስፈልጋሉ።">Join us at Harar Community Centre. Every donation saves up to three lives. All blood types urgently needed.</p>
+      </div>
+      <div class="card news-card">
+        <div class="news-badge" data-en="Training" data-am="ስልጠና">Training</div>
+        <div class="news-date">Every Saturday</div>
+        <h3 data-en="Free First‑Aid Training Sessions" data-am="ነፃ የመጀመሪያ እርዳታ ስልጠና ክፍለ ጊዜዎች">Free First‑Aid Training Sessions</h3>
+        <p data-en="Open to all community members. Learn CPR, bleeding control, and basic emergency response from certified instructors." data-am="ለሁሉም የማህበረሰብ አባላት ክፍት ነው። ሲፒአር፣ የደም መፍሰስ መቆጣጠር እና መሰረታዊ የአደጋ ጊዜ ምላሽ ከሰለጠኑ አስተማሪዎች ይማሩ።">Open to all community members. Learn CPR, bleeding control, and basic emergency response from certified instructors.</p>
+      </div>
+      <div class="card news-card">
+        <div class="news-badge" data-en="Campaign" data-am="ዘመቻ">Campaign</div>
+        <div class="news-date">Starting 1 August 2026</div>
+        <h3 data-en="School Health Awareness Campaign" data-am="የትምህርት ቤት የጤና ግንዛቤ ዘመቻ">School Health Awareness Campaign</h3>
+        <p data-en="Hygiene, nutrition, and disease prevention workshops across 12 Harar schools. Free for all students and teachers." data-am="በ12 የሃራር ትምህርት ቤቶች የንፅህና፣ የአመጋገብ እና የበሽታ መከላከል አውደ ጥናቶች። ለሁሉም ተማሪዎች እና መምህራን ነፃ ነው።">Hygiene, nutrition, and disease prevention workshops across 12 Harar schools. Free for all students and teachers.</p>
+      </div>
+      <div class="card news-card">
+        <div class="news-badge" data-en="Emergency Update" data-am="የአደጋ ጊዜ ዝማኔ">Emergency Update</div>
+        <div class="news-date">Ongoing</div>
+        <h3 data-en="Flood Relief Operations Active" data-am="የጎርፍ እርዳታ ስራዎች በመካሄድ ላይ">Flood Relief Operations Active</h3>
+        <p data-en="Our rapid response teams are providing emergency shelter, clean water, and medical care to flood-affected villages." data-am="የእኛ ፈጣን ምላሽ ቡድኖች በጎርፍ ለተጎዱ መንደሮች የአደጋ ጊዜ መጠለያ፣ ንጹህ ውሃ እና የህክምና እርዳታ እየሰጡ ነው።">Our rapid response teams are providing emergency shelter, clean water, and medical care to flood-affected villages.</p>
+      </div>
+      <div class="card news-card">
+        <div class="news-badge" data-en="Volunteer" data-am="በጎ ፈቃደኛ">Volunteer</div>
+        <div class="news-date">Open Enrolment</div>
+        <h3 data-en="Volunteer Recruitment Drive" data-am="የበጎ ፈቃደኞች ምዝገባ ዘመቻ">Volunteer Recruitment Drive</h3>
+        <p data-en="We are looking for passionate individuals to join our emergency response, health, and community education teams." data-am="የአደጋ ጊዜ ምላሽ፣ ጤና እና ማህበረሰብ ትምህርት ቡድኖቻችንን ለመቀላቀል ትጋት ያላቸው ግለሰቦችን እየፈለግን ነው።">We are looking for passionate individuals to join our emergency response, health, and community education teams.</p>
+      </div>
+      <div class="card news-card">
+        <div class="news-badge" data-en="Partnership" data-am="ሽርክና">Partnership</div>
+        <div class="news-date">June 2026</div>
+        <h3 data-en="New Partnership with Harar Hospital" data-am="ከሃራር ሆስፒታል ጋር አዲስ ሽርክና">New Partnership with Harar Hospital</h3>
+        <p data-en="We have formalised a partnership to co-run ambulance services and emergency training programmes across the region." data-am="በክልሉ ውስጥ የአምቡላንስ አገልግሎቶችን እና የአደጋ ጊዜ ስልጠና ፕሮግራሞችን በጋራ ለማስተዳደር ሽርክና ፈጥረናል።">We have formalised a partnership to co-run ambulance services and emergency training programmes across the region.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION 06 — GALLERY ══════════════════ -->
+<section class="section" id="sec-gallery">
+  <div class="section-inner">
+    <div class="eyebrow fade-up" data-en="Our Work" data-am="ስራችን">Our Work</div>
+    <h2 class="section-title fade-up" data-en="Gallery" data-am="ምስሎች">Gallery</h2>
+    <p class="section-lead fade-up" data-en="A glimpse of our volunteers, ambulances, training sessions, and community support across Harar." data-am="በሃራር ውስጥ የበጎ ፈቃደኞቻችን፣ አምቡላንሶቻችን፣ የስልጠና ክፍለ ጊዜዎቻችን እና የማህበረሰብ ድጋፋችን ቅጽበታዊ እይታ።">A glimpse of our volunteers, ambulances, training sessions, and community support across Harar.</p>
+    <div class="gallery-grid fade-up">
+      <!-- Image 1: https://imgur.com/xqR9Fwq -->
+      <div class="gallery-item">
+        <img src="https://i.imgur.com/xqR9Fwq.jpg" alt="Harar Red Cross - Image 1"/>
+        <div class="gallery-overlay">
+          <span data-en="Humanitarian Service" data-am="ሰብአዊ አገልግሎት">Humanitarian Service</span>
+        </div>
+      </div>
+      <!-- Image 2: https://imgur.com/GirEj4g -->
+      <div class="gallery-item">
+        <img src="https://i.imgur.com/GirEj4g.jpg" alt="Harar Red Cross - Image 2"/>
+        <div class="gallery-overlay">
+          <span data-en="Community Support" data-am="የማህበረሰብ ድጋፍ">Community Support</span>
+        </div>
+      </div>
+      <!-- Image 3: https://imgur.com/u61J9sq -->
+      <div class="gallery-item">
+        <img src="https://i.imgur.com/u61J9sq.jpg" alt="Harar Red Cross - Image 3"/>
+        <div class="gallery-overlay">
+          <span data-en="Emergency Response" data-am="የአደጋ ጊዜ ምላሽ">Emergency Response</span>
+        </div>
+      </div>
+      <!-- Image 4: https://imgur.com/B6UWQdP -->
+      <div class="gallery-item">
+        <img src="https://i.imgur.com/B6UWQdP.jpg" alt="Harar Red Cross - Image 4"/>
+        <div class="gallery-overlay">
+          <span data-en="Volunteer Work" data-am="የበጎ ፈቃደኞች ስራ">Volunteer Work</span>
+        </div>
+      </div>
+      <!-- Image 5: https://imgur.com/EjkZ8D7 -->
+      <div class="gallery-item">
+        <img src="https://i.imgur.com/EjkZ8D7.jpg" alt="Harar Red Cross - Image 5"/>
+        <div class="gallery-overlay">
+          <span data-en="Health &amp; Safety" data-am="ጤና እና ደህንነት">Health &amp; Safety</span>
+        </div>
+      </div>
+      <!-- Image 6: https://imgur.com/VxFmLI0 -->
+      <div class="gallery-item">
+        <img src="https://i.imgur.com/VxFmLI0.jpg" alt="Harar Red Cross - Image 6"/>
+        <div class="gallery-overlay">
+          <span data-en="Red Cross Mission" data-am="የቀይ መስቀል ተልዕኮ">Red Cross Mission</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION 07 — CONTACT ══════════════════ -->
+<section class="section" id="sec-contact">
+  <div class="section-inner">
+    <div class="eyebrow fade-up" data-en="Reach Out" data-am="አግኙን">Reach Out</div>
+    <h2 class="section-title fade-up" data-en="Contact<br/><span>Us</span>" data-am="ያግኙ<br/><span>እኛን</span>">Contact<br/><span>Us</span></h2>
+    <div class="contact-layout fade-up">
+      <div>
+        <div class="contact-item">
+          <span class="contact-icon">📍</span>
+          <div>
+            <div class="contact-label" data-en="Office Location" data-am="የቢሮ አድራሻ">Office Location</div>
+            <div class="contact-value" data-en="Shenkor, Harar, Harari Region, Ethiopia" data-am="ሸንኮር፣ ሃራር፣ ሃራሪ ክልል፣ ኢትዮጵያ">Shenkor, Harar, Harari Region, Ethiopia</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">📞</span>
+          <div>
+            <div class="contact-label" data-en="Emergency &amp; General Line" data-am="የአደጋ ጊዜ እና አጠቃላይ መስመር">Emergency &amp; General Line</div>
+            <div class="contact-value"><a href="tel:+251256660527">+251 25 666 0527</a></div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">📮</span>
+          <div>
+            <div class="contact-label" data-en="P.O. Box" data-am="ፖ.ሳ. ቁጥር">P.O. Box</div>
+            <div class="contact-value">057</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">🕐</span>
+          <div>
+            <div class="contact-label" data-en="Office Hours" data-am="የስራ ሰዓቶች">Office Hours</div>
+            <div class="contact-value" data-en="Mon – Sat: 8:00 AM – 6:00 PM<br/>Emergency line: 24/7" data-am="ሰኞ – ቅዳሜ: 8:00 ጠዋት – 6:00 ማታ<br/>የአደጋ ጊዜ መስመር: 24/7">Mon – Sat: 8:00 AM – 6:00 PM<br/>Emergency line: 24/7</div>
+          </div>
+        </div>
+        <!-- Updated Social Row: Facebook and YouTube only -->
+        <div class="social-row">
+          <a href="https://www.facebook.com/share/1L3zf3E3UW/" target="_blank" class="social-btn">📘 Facebook</a>
+          <a href="https://youtu.be/ZFD78npIiko" target="_blank" class="social-btn">▶️ YouTube</a>
+        </div>
+      </div>
+      <div>
+        <div class="slogan-box">
+          <p data-en='"Humanity First, Always"' data-am='"ሰብአዊነት በመጀመሪያ፣ ሁልጊዜ"'>"Humanity First, Always"</p>
+          <p data-en='"Serving Harar with Care"' data-am='"ሃራርን በእንክብካቤ ማገልገል"'>"Serving Harar with Care"</p>
+          <p data-en='"Together for Life and Hope"' data-am='"ለህይወት እና ለተስፋ አብረን"'>"Together for Life and Hope"</p>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin-bottom:12px;" data-en="Partner with Us" data-am="ከእኛ ጋር ይተባበሩ">Partner with Us</h3>
+          <p data-en="We welcome partnerships with NGOs, government bodies, businesses, and individuals who share our commitment to humanitarian values. Contact us to explore collaboration opportunities." data-am="ለሰብአዊ እሴቶች ቁርጠኝነታችንን የሚጋሩ መንግስታዊ ያልሆኑ ድርጅቶችን፣ የመንግስት አካላትን፣ ንግዶችን እና ግለሰቦችን እንቀበላለን። የትብብር እድሎችን ለመመርመር ያግኙን።">We welcome partnerships with NGOs, government bodies, businesses, and individuals who share our commitment to humanitarian values. Contact us to explore collaboration opportunities.</p>
+          <a href="tel:+251256660527" class="btn btn-primary" style="margin-top:16px;display:inline-flex;" data-en="Call Us →" data-am="ደውሉልን →">Call Us →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">✚ Harar Red Cross Society</span>
+  <p data-en="&copy; 2026 Harar Red Cross Society. A branch of the Ethiopian Red Cross Society." data-am="&copy; 2026 የሃራር ቀይ መስቀል ማህበር። የኢትዮጵያ ቀይ መስቀል ማህበር ቅርንጫፍ።">&copy; 2026 Harar Red Cross Society. A branch of the Ethiopian Red Cross Society.</p>
+  <p data-en="Part of the International Red Cross &amp; Red Crescent Movement." data-am="የአለም አቀፍ ቀይ መስቀል እና ቀይ ጨረቃ ንቅናቄ አካል።">Part of the International Red Cross &amp; Red Crescent Movement.</p>
+</footer>
+
+<!-- THREE.JS CDN -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<script>
+/* ──────────────────────────────────────────────────
+   3D PARTICLE BACKGROUND
+──────────────────────────────────────────────────── */
+(function(){
+  const canvas = document.getElementById('bg');
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true});
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+  const geo = new THREE.BufferGeometry();
+  const count = 1400;
+  const pos = new Float32Array(count * 3);
+  for(let i = 0; i < count * 3; i++){
+    pos[i] = (Math.random() - 0.5) * 12;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({color: 0xd62828, size: 0.012, sizeAttenuation:true});
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+  camera.position.z = 5;
+
+  function animate(){
+    requestAnimationFrame(animate);
+    points.rotation.y += 0.0008;
+    points.rotation.x += 0.0004;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+})();
+
+/* ──────────────────────────────────────────────────
+   LOADER
+──────────────────────────────────────────────────── */
+(function(){
+  const bar = document.getElementById('loader-bar');
+  const loader = document.getElementById('loader');
+  let pct = 0;
+  const iv = setInterval(() => {
+    pct += Math.random() * 14;
+    if(pct >= 100){
+      pct = 100;
+      clearInterval(iv);
+      setTimeout(() => {
+        loader.classList.add('hidden');
+        setTimeout(() => { loader.style.display='none'; }, 900);
+      }, 300);
+    }
+    bar.style.width = pct + '%';
+  }, 80);
+})();
+
+/* ──────────────────────────────────────────────────
+   MOBILE NAV
+──────────────────────────────────────────────────── */
+document.getElementById('burger-btn').addEventListener('click', () => {
+  document.getElementById('mobile-nav').classList.add('open');
+});
+document.getElementById('close-nav').addEventListener('click', closeMobileNav);
+function closeMobileNav(){
+  document.getElementById('mobile-nav').classList.remove('open');
+}
+
+/* ──────────────────────────────────────────────────
+   SCROLL — progress sidebar + nav active + fade-ups
+──────────────────────────────────────────────────── */
+const sections = document.querySelectorAll('.section');
+const dots = document.querySelectorAll('.prog-dot');
+const navItems = document.querySelectorAll('.nav-item');
+const fadeEls = document.querySelectorAll('.fade-up');
+
+const sectionIds = ['sec-home','sec-about','sec-services','sec-prep','sec-news','sec-gallery','sec-contact'];
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      const idx = sectionIds.indexOf(entry.target.id);
+      if(idx >= 0){
+        dots.forEach((d,i) => d.classList.toggle('active', i === idx));
+        navItems.forEach((n,i) => n.classList.toggle('active', i === idx));
+      }
+    }
+  });
+}, {threshold: 0.4});
+
+sections.forEach(s => observer.observe(s));
+
+// fade-up observer
+const fadeObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, {threshold: 0.15});
+fadeEls.forEach(el => fadeObs.observe(el));
+
+/* ──────────────────────────────────────────────────
+   PREPAREDNESS TABS
+──────────────────────────────────────────────────── */
+function showPrep(id, btn){
+  document.querySelectorAll('.prep-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.prep-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('prep-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ──────────────────────────────────────────────────
+   EXPANDABLE SERVICE CARD
+──────────────────────────────────────────────────── */
+function toggleExpand(el) {
+  el.classList.toggle('expanded');
+  // Update the arrow text
+  const toggle = el.querySelector('.expand-toggle .arrow');
+  if (el.classList.contains('expanded')) {
+    toggle.textContent = '▲';
+  } else {
+    toggle.textContent = '▼';
+  }
+}
+
+/* ──────────────────────────────────────────────────
+   LANGUAGE SWITCHER
+──────────────────────────────────────────────────── */
+let currentLang = 'en';
+
+function setLanguage(lang) {
+  currentLang = lang;
+  
+  // Update language buttons
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.trim() === (lang === 'en' ? 'EN' : 'አማ') || 
+                                    btn.textContent.trim() === (lang === 'en' ? 'English' : 'አማርኛ'));
+  });
+  
+  // Update all elements with data-en and data-am attributes
+  document.querySelectorAll('[data-en][data-am]').forEach(el => {
+    const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
+    if (text) {
+      if (text.includes('<')) {
+        el.innerHTML = text;
+      } else {
+        el.textContent = text;
+      }
+    }
+  });
+  
+  // Update nav items
+  document.querySelectorAll('.nav-item[data-en][data-am]').forEach(el => {
+    const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
+    if (text) el.textContent = text;
+  });
+  
+  // Update mobile nav links
+  document.querySelectorAll('.mobile-nav a[data-en][data-am]').forEach(el => {
+    const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
+    if (text) el.textContent = text;
+  });
+  
+  // Update prep tabs
+  document.querySelectorAll('.prep-tab[data-en][data-am]').forEach(el => {
+    const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
+    if (text) el.textContent = text;
+  });
+  
+  // Update gallery overlays
+  document.querySelectorAll('.gallery-overlay span[data-en][data-am]').forEach(el => {
+    const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
+    if (text) el.textContent = text;
+  });
+}
+
+// Set initial language
+setLanguage('en');
+</script>
+
+</body>
+</html>
