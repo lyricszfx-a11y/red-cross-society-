@@ -1,830 +1,907 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Harar Red Cross Society | ሃራር ቀይ መስቀል ማህበር</title>
-<meta name="description" content="The Harar Red Cross Society works to save lives, support vulnerable communities, and provide emergency services across the Harar region of Ethiopia."/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Harar Red Cross Society | ሃራር ቀይ መስቀል ማህበር</title>
+  <meta name="description" content="The Harar Red Cross Society works to save lives, support vulnerable communities, and provide emergency services across the Harar region of Ethiopia."/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── RESET & TOKENS ───────────────────────────────────────── */
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif;}
 
-<style>
-/* ── RESET & TOKENS ───────────────────────────────────────── */
-*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif;}
+    :root{
+      --bg:#0b0c10;
+      --card:#14151d;
+      --text:#fff;
+      --muted:#a1a1aa;
+      --red:#d62828;
+      --red-glow:rgba(214,40,40,0.18);
+      --line:#1f2028;
+      --glass:rgba(255,255,255,0.05);
+    }
 
-:root{
-  --bg:#0b0c10;
-  --card:#14151d;
-  --text:#fff;
-  --muted:#a1a1aa;
-  --red:#d62828;
-  --red-glow:rgba(214,40,40,0.18);
-  --line:#1f2028;
-  --glass:rgba(255,255,255,0.05);
-}
+    html{
+      scroll-snap-type:y mandatory;
+      scroll-behavior:smooth;
+      overflow-y:scroll;
+    }
 
-html{
-  scroll-snap-type:y mandatory;
-  scroll-behavior:smooth;
-  overflow-y:scroll;
-}
+    /* hide scrollbar */
+    *{-ms-overflow-style:none;scrollbar-width:none;}
+    *::-webkit-scrollbar{display:none;}
 
-/* hide scrollbar */
-*{-ms-overflow-style:none;scrollbar-width:none;}
-*::-webkit-scrollbar{display:none;}
+    body{
+      background:transparent;
+      color:var(--text);
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
 
-body{
-  background:transparent;
-  color:var(--text);
-  overflow-x:hidden;
-  -webkit-font-smoothing:antialiased;
-  -moz-osx-font-smoothing:grayscale;
-}
+    /* dark base layer behind everything */
+    #dark-bg{
+      position:fixed;
+      inset:0;
+      background:var(--bg);
+      z-index:-3;
+    }
 
-/* dark base layer behind everything */
-#dark-bg{
-  position:fixed;
-  inset:0;
-  background:var(--bg);
-  z-index:-3;
-}
+    /* ── 3-D CANVAS ──────────────────────────────────────────── */
+    #bg{
+      position:fixed;
+      top:0;left:0;
+      width:100vw;
+      height:100vh;
+      z-index:0;
+      pointer-events:none;
+    }
 
-/* ── 3-D CANVAS ──────────────────────────────────────────── */
-#bg{
-  position:fixed;
-  top:0;left:0;
-  width:100vw;
-  height:100vh;
-  z-index:0;
-  pointer-events:none;
-}
+    /* ── LOADER ──────────────────────────────────────────────── */
+    #loader{
+      position:fixed;inset:0;
+      background:var(--bg);
+      z-index:9999;
+      display:flex;flex-direction:column;
+      align-items:center;justify-content:center;
+      gap:24px;
+      transition:opacity .8s ease;
+    }
+    #loader.hidden{opacity:0;pointer-events:none;}
 
-/* ── LOADER ──────────────────────────────────────────────── */
-#loader{
-  position:fixed;inset:0;
-  background:var(--bg);
-  z-index:9999;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  gap:24px;
-  transition:opacity .8s ease;
-}
-#loader.hidden{opacity:0;pointer-events:none;}
+    .loader-text{
+      font-size:11px;
+      letter-spacing:4px;
+      text-transform:uppercase;
+      color:var(--muted);
+    }
+    .loader-bar-wrap{
+      width:200px;height:2px;
+      background:var(--line);
+      border-radius:2px;
+      overflow:hidden;
+    }
+    .loader-bar{
+      height:100%;width:0%;
+      background:var(--red);
+      transition:width .05s linear;
+    }
+    .loader-corners{
+      position:absolute;bottom:20px;
+      width:100%;
+      display:flex;justify-content:space-between;
+      padding:0 24px;
+      font-size:11px;color:var(--muted);letter-spacing:1px;
+    }
 
-.loader-text{
-  font-size:11px;
-  letter-spacing:4px;
-  text-transform:uppercase;
-  color:var(--muted);
-}
-.loader-bar-wrap{
-  width:200px;height:2px;
-  background:var(--line);
-  border-radius:2px;
-  overflow:hidden;
-}
-.loader-bar{
-  height:100%;width:0%;
-  background:var(--red);
-  transition:width .05s linear;
-}
-.loader-corners{
-  position:absolute;bottom:20px;
-  width:100%;
-  display:flex;justify-content:space-between;
-  padding:0 24px;
-  font-size:11px;color:var(--muted);letter-spacing:1px;
-}
+    /* ── LANGUAGE SWITCHER ────────────────────────────────────── */
+    .lang-switcher{
+      display:flex;
+      gap:4px;
+      margin-left:16px;
+    }
+    .lang-btn{
+      background:none;
+      border:1px solid var(--line);
+      color:var(--muted);
+      padding:4px 10px;
+      border-radius:4px;
+      font-size:11px;
+      font-weight:600;
+      cursor:pointer;
+      transition:all .2s;
+    }
+    .lang-btn.active{
+      border-color:var(--red);
+      color:var(--text);
+      background:var(--red-glow);
+    }
+    .lang-btn:hover{
+      border-color:var(--red);
+      color:var(--text);
+    }
 
-/* ── LANGUAGE SWITCHER ────────────────────────────────────── */
-.lang-switcher{
-  display:flex;
-  gap:4px;
-  margin-left:16px;
-}
-.lang-btn{
-  background:none;
-  border:1px solid var(--line);
-  color:var(--muted);
-  padding:4px 10px;
-  border-radius:4px;
-  font-size:11px;
-  font-weight:600;
-  cursor:pointer;
-  transition:all .2s;
-}
-.lang-btn.active{
-  border-color:var(--red);
-  color:var(--text);
-  background:var(--red-glow);
-}
-.lang-btn:hover{
-  border-color:var(--red);
-  color:var(--text);
-}
+    /* ── HEADER / NAV ────────────────────────────────────────── */
+    header{
+      position:fixed;top:0;left:0;right:0;
+      z-index:100;
+      padding:18px 6%;
+      display:flex;justify-content:space-between;align-items:center;
+      background:rgba(11,12,16,0.65);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--line);
+    }
 
-/* ── HEADER / NAV ────────────────────────────────────────── */
-header{
-  position:fixed;top:0;left:0;right:0;
-  z-index:100;
-  padding:18px 6%;
-  display:flex;justify-content:space-between;align-items:center;
-  background:rgba(11,12,16,0.65);
-  backdrop-filter:blur(18px);
-  border-bottom:1px solid var(--line);
-}
+    .logo{
+      display:flex;align-items:center;gap:10px;
+      font-weight:700;font-size:15px;
+      color:var(--text);
+    }
+    .logo-cross{
+      width:28px;height:28px;
+      position:relative;flex-shrink:0;
+    }
+    .logo-cross::before,.logo-cross::after{
+      content:'';
+      position:absolute;
+      background:var(--red);
+      border-radius:2px;
+    }
+    .logo-cross::before{width:30%;height:100%;top:0;left:35%;}
+    .logo-cross::after{width:100%;height:30%;top:35%;left:0;}
 
-.logo{
-  display:flex;align-items:center;gap:10px;
-  font-weight:700;font-size:15px;
-  color:var(--text);
-}
-.logo-cross{
-  width:28px;height:28px;
-  position:relative;flex-shrink:0;
-}
-.logo-cross::before,.logo-cross::after{
-  content:'';
-  position:absolute;
-  background:var(--red);
-  border-radius:2px;
-}
-.logo-cross::before{width:30%;height:100%;top:0;left:35%;}
-.logo-cross::after{width:100%;height:30%;top:35%;left:0;}
+    .header-right{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
 
-.header-right{
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
+    nav{display:flex;align-items:center;gap:4px;}
+    nav a{
+      color:var(--muted);
+      font-size:13px;font-weight:500;
+      padding:8px 14px;border-radius:6px;
+      cursor:pointer;text-decoration:none;
+      transition:color .2s,background .2s;
+    }
+    nav a:hover{color:var(--text);background:var(--glass);}
+    nav a.active{color:var(--text);}
 
-nav{display:flex;align-items:center;gap:4px;}
-nav a{
-  color:var(--muted);
-  font-size:13px;font-weight:500;
-  padding:8px 14px;border-radius:6px;
-  cursor:pointer;text-decoration:none;
-  transition:color .2s,background .2s;
-}
-nav a:hover{color:var(--text);background:var(--glass);}
-nav a.active{color:var(--text);}
+    .nav-cta{
+      margin-left:12px;
+      padding:10px 20px!important;
+      background:var(--red)!important;
+      color:#fff!important;border-radius:8px;
+      font-weight:600;
+    }
+    .nav-cta:hover{background:#b72020!important;}
 
-.nav-cta{
-  margin-left:12px;
-  padding:10px 20px!important;
-  background:var(--red)!important;
-  color:#fff!important;border-radius:8px;
-  font-weight:600;
-}
-.nav-cta:hover{background:#b72020!important;}
+    .nav-burger{
+      display:none;
+      background:none;border:1px solid var(--line);
+      border-radius:6px;padding:8px 12px;
+      color:var(--text);cursor:pointer;
+      font-size:14px;
+    }
 
-.nav-burger{
-  display:none;
-  background:none;border:1px solid var(--line);
-  border-radius:6px;padding:8px 12px;
-  color:var(--text);cursor:pointer;
-  font-size:14px;
-}
+    /* mobile nav overlay */
+    .mobile-nav{
+      display:none;position:fixed;top:0;left:0;right:0;bottom:0;
+      background:rgba(11,12,16,0.97);
+      z-index:200;
+      flex-direction:column;
+      align-items:center;justify-content:center;
+      gap:24px;
+    }
+    .mobile-nav.open{display:flex;}
+    .mobile-nav a{
+      font-size:22px;font-weight:600;
+      color:var(--muted);text-decoration:none;
+    }
+    .mobile-nav a:hover{color:var(--text);}
+    .mobile-nav-close{
+      position:absolute;top:24px;right:24px;
+      background:none;border:none;color:var(--muted);
+      font-size:22px;cursor:pointer;
+    }
+    .mobile-lang{
+      margin-top:20px;
+      display:flex;
+      gap:8px;
+    }
+    .mobile-lang .lang-btn{
+      padding:8px 20px;
+      font-size:14px;
+    }
 
-/* mobile nav overlay */
-.mobile-nav{
-  display:none;position:fixed;top:0;left:0;right:0;bottom:0;
-  background:rgba(11,12,16,0.97);
-  z-index:200;
-  flex-direction:column;
-  align-items:center;justify-content:center;
-  gap:24px;
-}
-.mobile-nav.open{display:flex;}
-.mobile-nav a{
-  font-size:22px;font-weight:600;
-  color:var(--muted);text-decoration:none;
-}
-.mobile-nav a:hover{color:var(--text);}
-.mobile-nav-close{
-  position:absolute;top:24px;right:24px;
-  background:none;border:none;color:var(--muted);
-  font-size:22px;cursor:pointer;
-}
-.mobile-lang{
-  margin-top:20px;
-  display:flex;
-  gap:8px;
-}
-.mobile-lang .lang-btn{
-  padding:8px 20px;
-  font-size:14px;
-}
+    /* ── SECTION BASE ────────────────────────────────────────── */
+    .section{
+      scroll-snap-align:start;
+      min-height:100vh;
+      display:flex;align-items:center;
+      padding:120px 6% 80px;
+      position:relative;
+      z-index:1;
+    }
 
-/* ── SECTION BASE ────────────────────────────────────────── */
-.section{
-  scroll-snap-align:start;
-  min-height:100vh;
-  display:flex;align-items:center;
-  padding:120px 6% 80px;
-  position:relative;
-  z-index:1;
-}
+    .section-inner{
+      max-width:1100px;width:100%;
+      margin:auto;
+    }
 
-.section-inner{
-  max-width:1100px;width:100%;
-  margin:auto;
-}
+    /* ── TYPOGRAPHY ──────────────────────────────────────────── */
+    .eyebrow{
+      font-size:11px;letter-spacing:3px;
+      text-transform:uppercase;color:var(--red);
+      margin-bottom:14px;
+    }
+    .section-title{
+      font-size:clamp(2.2rem,5vw,3.5rem);
+      line-height:1.08;font-weight:700;
+      margin-bottom:20px;
+    }
+    .section-title span{color:var(--red);}
+    .section-lead{
+      color:var(--muted);font-size:16px;line-height:1.7;
+      max-width:640px;margin-bottom:40px;
+    }
 
-/* ── TYPOGRAPHY ──────────────────────────────────────────── */
-.eyebrow{
-  font-size:11px;letter-spacing:3px;
-  text-transform:uppercase;color:var(--red);
-  margin-bottom:14px;
-}
-.section-title{
-  font-size:clamp(2.2rem,5vw,3.5rem);
-  line-height:1.08;font-weight:700;
-  margin-bottom:20px;
-}
-.section-title span{color:var(--red);}
-.section-lead{
-  color:var(--muted);font-size:16px;line-height:1.7;
-  max-width:640px;margin-bottom:40px;
-}
+    /* sub-label */
+    .sub-label{
+      font-size:11px;letter-spacing:2px;text-transform:uppercase;
+      color:var(--muted);margin-bottom:6px;
+    }
 
-/* sub-label */
-.sub-label{
-  font-size:11px;letter-spacing:2px;text-transform:uppercase;
-  color:var(--muted);margin-bottom:6px;
-}
+    /* ── GRID & CARDS ────────────────────────────────────────── */
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+    .grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
 
-/* ── GRID & CARDS ────────────────────────────────────────── */
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
-.grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:24px;
+      transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+      cursor:pointer;
+    }
+    .card:hover{
+      transform:translateY(-4px);
+      border-color:rgba(214,40,40,0.5);
+      box-shadow:0 8px 40px var(--red-glow);
+    }
+    .card-icon{font-size:28px;margin-bottom:10px;}
+    .card h3{font-size:15px;font-weight:600;margin-bottom:8px;}
+    .card p{font-size:13px;color:var(--muted);line-height:1.6;}
 
-.card{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:24px;
-  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
-  cursor:pointer;
-}
-.card:hover{
-  transform:translateY(-4px);
-  border-color:rgba(214,40,40,0.5);
-  box-shadow:0 8px 40px var(--red-glow);
-}
-.card-icon{font-size:28px;margin-bottom:10px;}
-.card h3{font-size:15px;font-weight:600;margin-bottom:8px;}
-.card p{font-size:13px;color:var(--muted);line-height:1.6;}
+    /* ── SERVICE EXPANDABLE CARD ─────────────────────────────── */
+    .service-expandable{
+      cursor:pointer;
+      position:relative;
+      overflow:hidden;
+    }
+    .service-expandable .card-content{
+      transition:all .4s ease;
+    }
+    .service-expandable .expand-details{
+      max-height:0;
+      opacity:0;
+      overflow:hidden;
+      transition:all .5s cubic-bezier(0.4, 0, 0.2, 1);
+      padding:0 4px;
+    }
+    .service-expandable .expand-details-inner{
+      padding-top:16px;
+      border-top:1px solid var(--line);
+    }
+    .service-expandable.expanded{
+      border-color:var(--red);
+      box-shadow:0 8px 50px var(--red-glow);
+    }
+    .service-expandable.expanded .expand-details{
+      max-height:2000px;
+      opacity:1;
+      padding:16px 4px 0;
+    }
+    .service-expandable .expand-toggle{
+      display:inline-block;
+      margin-top:12px;
+      font-size:12px;
+      color:var(--red);
+      font-weight:600;
+      transition:all .3s ease;
+    }
+    .service-expandable .expand-toggle .arrow{
+      display:inline-block;
+      transition:transform .3s ease;
+    }
+    .service-expandable.expanded .expand-toggle .arrow{
+      transform:rotate(180deg);
+    }
 
-/* ── SERVICE EXPANDABLE CARD ─────────────────────────────── */
-.service-expandable{
-  cursor:pointer;
-  position:relative;
-  overflow:hidden;
-}
-.service-expandable .card-content{
-  transition:all .4s ease;
-}
-.service-expandable .expand-details{
-  max-height:0;
-  opacity:0;
-  overflow:hidden;
-  transition:all .5s cubic-bezier(0.4, 0, 0.2, 1);
-  padding:0 4px;
-}
-.service-expandable .expand-details-inner{
-  padding-top:16px;
-  border-top:1px solid var(--line);
-}
-.service-expandable.expanded{
-  border-color:var(--red);
-  box-shadow:0 8px 50px var(--red-glow);
-}
-.service-expandable.expanded .expand-details{
-  max-height:2000px;
-  opacity:1;
-  padding:16px 4px 0;
-}
-.service-expandable .expand-toggle{
-  display:inline-block;
-  margin-top:12px;
-  font-size:12px;
-  color:var(--red);
-  font-weight:600;
-  transition:all .3s ease;
-}
-.service-expandable .expand-toggle .arrow{
-  display:inline-block;
-  transition:transform .3s ease;
-}
-.service-expandable.expanded .expand-toggle .arrow{
-  transform:rotate(180deg);
-}
+    /* expanded content styling */
+    .expand-details-inner .detail-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+      margin:12px 0;
+    }
+    .expand-details-inner .detail-item{
+      background:rgba(255,255,255,0.03);
+      padding:12px 14px;
+      border-radius:8px;
+      border-left:2px solid var(--red);
+    }
+    .expand-details-inner .detail-item strong{
+      color:var(--text);
+      display:block;
+      font-size:13px;
+      margin-bottom:4px;
+    }
+    .expand-details-inner .detail-item span{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+    .expand-details-inner .coverage-tag{
+      display:inline-block;
+      background:var(--red-glow);
+      color:var(--red);
+      padding:4px 12px;
+      border-radius:4px;
+      font-size:12px;
+      margin:4px 4px 0 0;
+      border:1px solid rgba(214,40,40,0.2);
+    }
+    .expand-details-inner .feature-list{
+      list-style:none;
+      padding:0;
+      margin:8px 0;
+    }
+    .expand-details-inner .feature-list li{
+      color:var(--muted);
+      font-size:13px;
+      padding:6px 0;
+      padding-left:20px;
+      position:relative;
+      border-bottom:1px solid var(--line);
+    }
+    .expand-details-inner .feature-list li:last-child{border-bottom:none;}
+    .expand-details-inner .feature-list li::before{
+      content:'✓';
+      position:absolute;
+      left:0;
+      color:var(--red);
+      font-weight:700;
+    }
+    .expand-details-inner .stat-highlight{
+      display:inline-block;
+      font-size:24px;
+      font-weight:700;
+      color:var(--red);
+      margin-right:4px;
+    }
+    .expand-details-inner .service-image{
+      width:100%;
+      border-radius:8px;
+      margin:12px 0;
+      border:1px solid var(--line);
+    }
+    .expand-details-inner .image-pair {
+      display: flex;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .expand-details-inner .image-pair .service-image {
+      flex: 1;
+      margin: 0;
+    }
 
-/* expanded content styling */
-.expand-details-inner .detail-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:16px;
-  margin:12px 0;
-}
-.expand-details-inner .detail-item{
-  background:rgba(255,255,255,0.03);
-  padding:12px 14px;
-  border-radius:8px;
-  border-left:2px solid var(--red);
-}
-.expand-details-inner .detail-item strong{
-  color:var(--text);
-  display:block;
-  font-size:13px;
-  margin-bottom:4px;
-}
-.expand-details-inner .detail-item span{
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.5;
-}
-.expand-details-inner .coverage-tag{
-  display:inline-block;
-  background:var(--red-glow);
-  color:var(--red);
-  padding:4px 12px;
-  border-radius:4px;
-  font-size:12px;
-  margin:4px 4px 0 0;
-  border:1px solid rgba(214,40,40,0.2);
-}
-.expand-details-inner .feature-list{
-  list-style:none;
-  padding:0;
-  margin:8px 0;
-}
-.expand-details-inner .feature-list li{
-  color:var(--muted);
-  font-size:13px;
-  padding:6px 0;
-  padding-left:20px;
-  position:relative;
-  border-bottom:1px solid var(--line);
-}
-.expand-details-inner .feature-list li:last-child{border-bottom:none;}
-.expand-details-inner .feature-list li::before{
-  content:'✓';
-  position:absolute;
-  left:0;
-  color:var(--red);
-  font-weight:700;
-}
-.expand-details-inner .stat-highlight{
-  display:inline-block;
-  font-size:24px;
-  font-weight:700;
-  color:var(--red);
-  margin-right:4px;
-}
+    /* ── HERO SECTION ────────────────────────────────────────── */
+    #sec-home{
+      min-height:100vh;
+      flex-direction:column;
+      justify-content:flex-end;
+      padding-bottom:80px;
+      position:relative;
+    }
 
-/* ── HERO SECTION ────────────────────────────────────────── */
-#sec-home{
-  min-height:100vh;
-  flex-direction:column;justify-content:flex-end;
-  padding-bottom:80px;
-  background:linear-gradient(
-    to bottom,
-    transparent 40%,
-    rgba(11,12,16,0.95) 100%
-  );
-}
+    .hero-bg-img {
+      position:absolute;
+      inset:0;
+      background-image:url('https://i.imgur.com/qlLo5cD.jpg');
+      background-size:cover;
+      background-position:center;
+      opacity:0.3;
+      z-index:0;
+    }
 
-.hero-bg-img{
-  position:absolute;inset:0;
-  background:radial-gradient(ellipse at center, rgba(214,40,40,0.08) 0%, transparent 70%);
-  z-index:0;
-}
-.hero-content{position:relative;z-index:1;}
+    .hero-content {
+      position:relative;
+      z-index:1;
+    }
 
-.hero-tag{
-  display:inline-block;
-  font-size:11px;letter-spacing:3px;text-transform:uppercase;
-  color:var(--red);border:1px solid var(--red);
-  border-radius:20px;padding:5px 14px;
-  margin-bottom:24px;
-}
-.hero-title{
-  font-size:clamp(2.8rem,7vw,5.5rem);
-  font-weight:700;line-height:1.04;
-  margin-bottom:24px;
-}
-.hero-title .red{color:var(--red);}
+    .hero-tag{
+      display:inline-block;
+      font-size:11px;letter-spacing:3px;text-transform:uppercase;
+      color:var(--red);border:1px solid var(--red);
+      border-radius:20px;padding:5px 14px;
+      margin-bottom:24px;
+    }
+    .hero-title{
+      font-size:clamp(2.8rem,7vw,5.5rem);
+      font-weight:700;line-height:1.04;
+      margin-bottom:24px;
+    }
+    .hero-title .red{color:var(--red);}
 
-.hero-desc{
-  font-size:16px;color:var(--muted);
-  max-width:660px;line-height:1.7;
-  margin-bottom:40px;
-}
+    .hero-desc{
+      font-size:16px;color:var(--muted);
+      max-width:660px;line-height:1.7;
+      margin-bottom:40px;
+    }
 
-.btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:56px;}
+    .btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:56px;}
 
-.btn{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:13px 26px;border-radius:8px;
-  font-size:13px;font-weight:600;cursor:pointer;
-  text-decoration:none;
-  transition:all .2s;
-}
-.btn-primary{background:var(--red);color:#fff;border:1px solid var(--red);}
-.btn-primary:hover{background:#b72020;border-color:#b72020;}
-.btn-outline{background:transparent;color:var(--text);border:1px solid var(--line);}
-.btn-outline:hover{border-color:var(--red);color:var(--red);}
+    .btn{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:13px 26px;border-radius:8px;
+      font-size:13px;font-weight:600;cursor:pointer;
+      text-decoration:none;
+      transition:all .2s;
+    }
+    .btn-primary{background:var(--red);color:#fff;border:1px solid var(--red);}
+    .btn-primary:hover{background:#b72020;border-color:#b72020;}
+    .btn-outline{background:transparent;color:var(--text);border:1px solid var(--line);}
+    .btn-outline:hover{border-color:var(--red);color:var(--red);}
 
-.hero-stats{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:20px;
-  width:100%;
-  max-width:900px;
-}
-.hero-stat{
-  text-align:center;
-  padding:20px 16px;
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:12px;
-  transition:all .3s ease;
-  animation:float 3s ease-in-out infinite;
-}
-.hero-stat:nth-child(2){animation-delay:0.5s;}
-.hero-stat:nth-child(3){animation-delay:1s;}
-.hero-stat:nth-child(4){animation-delay:1.5s;}
+    .hero-stats{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:20px;
+      width:100%;
+      max-width:900px;
+    }
+    .hero-stat{
+      text-align:center;
+      padding:20px 16px;
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:12px;
+      transition:all .3s ease;
+      animation:float 3s ease-in-out infinite;
+    }
+    .hero-stat:nth-child(2){animation-delay:0.5s;}
+    .hero-stat:nth-child(3){animation-delay:1s;}
+    .hero-stat:nth-child(4){animation-delay:1.5s;}
 
-.hero-stat:hover{
-  transform:translateY(-6px) scale(1.02);
-  border-color:var(--red);
-  box-shadow:0 8px 40px var(--red-glow);
-}
+    .hero-stat:hover{
+      transform:translateY(-6px) scale(1.02);
+      border-color:var(--red);
+      box-shadow:0 8px 40px var(--red-glow);
+    }
 
-@keyframes float{
-  0%,100%{transform:translateY(0px);}
-  50%{transform:translateY(-8px);}
-}
+    @keyframes float{
+      0%,100%{transform:translateY(0px);}
+      50%{transform:translateY(-8px);}
+    }
 
-.hero-stat span{display:block;}
-.hero-stat .num{
-  font-size:clamp(1.8rem,4vw,2.8rem);
-  font-weight:700;
-  color:var(--red);
-  margin-bottom:4px;
-}
-.hero-stat .label{
-  font-size:12px;
-  color:var(--muted);
-  letter-spacing:0.5px;
-  line-height:1.4;
-}
-.hero-stat .label small{
-  display:block;
-  font-size:10px;
-  color:var(--muted);
-  opacity:0.7;
-  margin-top:2px;
-}
+    .hero-stat span{display:block;}
+    .hero-stat .num{
+      font-size:clamp(1.8rem,4vw,2.8rem);
+      font-weight:700;
+      color:var(--red);
+      margin-bottom:4px;
+    }
+    .hero-stat .label{
+      font-size:12px;
+      color:var(--muted);
+      letter-spacing:0.5px;
+      line-height:1.4;
+    }
+    .hero-stat .label small{
+      display:block;
+      font-size:10px;
+      color:var(--muted);
+      opacity:0.7;
+      margin-top:2px;
+    }
 
-/* progress sidebar */
-.progress-sidebar{
-  position:fixed;right:28px;top:50%;transform:translateY(-50%);
-  z-index:50;
-  display:flex;flex-direction:column;gap:0;
-  align-items:center;
-}
-.prog-item{display:flex;flex-direction:column;align-items:center;}
-.prog-link{
-  display:flex;align-items:center;justify-content:center;
-  width:32px;height:32px;
-  font-size:11px;color:var(--muted);
-  text-decoration:none;
-  transition:color .2s;
-}
-.prog-link:hover{color:var(--text);}
-.prog-dot{
-  width:6px;height:6px;border-radius:50%;
-  background:var(--line);margin:4px 0;
-  transition:background .2s,transform .2s;
-}
-.prog-dot.active{background:var(--red);transform:scale(1.4);}
-.prog-bar-wrap{
-  width:1px;height:40px;background:var(--line);
-  position:relative;overflow:hidden;
-}
-.prog-bar-fill{
-  position:absolute;top:0;left:0;right:0;
-  background:var(--red);height:0%;
-  transition:height .3s ease;
-}
+    /* progress sidebar */
+    .progress-sidebar{
+      position:fixed;right:28px;top:50%;transform:translateY(-50%);
+      z-index:50;
+      display:flex;flex-direction:column;gap:0;
+      align-items:center;
+    }
+    .prog-item{display:flex;flex-direction:column;align-items:center;}
+    .prog-link{
+      display:flex;align-items:center;justify-content:center;
+      width:32px;height:32px;
+      font-size:11px;color:var(--muted);
+      text-decoration:none;
+      transition:color .2s;
+    }
+    .prog-link:hover{color:var(--text);}
+    .prog-dot{
+      width:6px;height:6px;border-radius:50%;
+      background:var(--line);margin:4px 0;
+      transition:background .2s,transform .2s;
+    }
+    .prog-dot.active{background:var(--red);transform:scale(1.4);}
+    .prog-bar-wrap{
+      width:1px;height:40px;background:var(--line);
+      position:relative;overflow:hidden;
+    }
+    .prog-bar-fill{
+      position:absolute;top:0;left:0;right:0;
+      background:var(--red);height:0%;
+      transition:height .3s ease;
+    }
 
-/* ── ABOUT ────────────────────────────────────────────────── */
-#sec-about{}
+    /* ── WHO WE ARE SECTION ──────────────────────────────────── */
+    #sec-who-we-are{
+      min-height:auto;
+      padding:100px 6% 80px;
+      background:linear-gradient(
+        to bottom,
+        transparent 30%,
+        rgba(11,12,16,0.9) 100%
+      );
+    }
+    #sec-who-we-are .section-inner{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:60px;
+      align-items:start;
+    }
+    .who-content .who-description{
+      color:var(--muted);
+      font-size:16px;
+      line-height:1.7;
+      margin-bottom:16px;
+    }
+    .who-content .who-description strong{
+      color:var(--text);
+    }
+    .mission-vision-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+      margin-top:24px;
+    }
+    .mission-vision-grid .card{
+      cursor:default;
+    }
+    .mission-vision-grid .card h3{
+      color:var(--red);
+      font-size:14px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      margin-bottom:8px;
+    }
+    .mission-vision-grid .card p{
+      font-size:14px;
+      line-height:1.6;
+    }
+    .who-image{
+      width:100%;
+      border-radius:16px;
+      overflow:hidden;
+      position:relative;
+      min-height:300px;
+      background:var(--card);
+      border:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .who-image .placeholder-icon{
+      font-size:80px;
+      opacity:0.3;
+    }
+    .who-image::after{
+      content:'';
+      position:absolute;
+      inset:0;
+      border-radius:16px;
+      border:1px solid rgba(214,40,40,0.2);
+      pointer-events:none;
+    }
 
-.about-layout{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:60px;
-  align-items:start;
-}
-.about-img{
-  width:100%;border-radius:16px;
-  overflow:hidden;position:relative;
-  min-height:200px;
-  background:var(--card);
-  border:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.about-img .placeholder-icon{
-  font-size:80px;
-  opacity:0.3;
-}
-.about-img::after{
-  content:'';
-  position:absolute;inset:0;
-  border-radius:16px;
-  border:1px solid rgba(214,40,40,0.2);
-  pointer-events:none;
-}
+    /* ── CORE PRINCIPLES CAROUSEL (moved inside About) ──────── */
+    .principles-carousel{
+      margin-top:24px;
+      overflow:hidden;
+      position:relative;
+      width:100%;
+      padding:10px 0;
+    }
 
-/* ── PRINCIPLES CAROUSEL ──────────────────────────────────── */
-.principles-carousel{
-  margin-top:24px;
-  overflow:hidden;
-  position:relative;
-  width:100%;
-  padding:10px 0;
-}
+    .principles-track{
+      display:flex;
+      gap:16px;
+      animation: scrollPrinciples 25s linear infinite;
+      width: max-content;
+    }
 
-.principles-track{
-  display:flex;
-  gap:16px;
-  animation: scrollPrinciples 25s linear infinite;
-  width: max-content;
-}
+    .principles-track:hover{
+      animation-play-state: paused;
+    }
 
-.principles-track:hover{
-  animation-play-state: paused;
-}
+    .principle-card{
+      flex:0 0 auto;
+      width:200px;
+      padding:20px 16px;
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:12px;
+      text-align:center;
+      transition:all .3s ease;
+      cursor:default;
+    }
 
-.principle-card{
-  flex:0 0 auto;
-  width:200px;
-  padding:20px 16px;
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:12px;
-  text-align:center;
-  transition:all .3s ease;
-  cursor:default;
-}
+    .principle-card:hover{
+      transform:scale(1.05) translateY(-4px);
+      border-color:var(--red);
+      box-shadow:0 8px 30px var(--red-glow);
+    }
 
-.principle-card:hover{
-  transform:scale(1.05) translateY(-4px);
-  border-color:var(--red);
-  box-shadow:0 8px 30px var(--red-glow);
-}
+    .principle-card .principle-icon{
+      font-size:32px;
+      display:block;
+      margin-bottom:8px;
+    }
 
-.principle-card .principle-icon{
-  font-size:32px;
-  display:block;
-  margin-bottom:8px;
-}
+    .principle-card .principle-name{
+      font-size:14px;
+      font-weight:600;
+      color:var(--text);
+      display:block;
+    }
 
-.principle-card .principle-name{
-  font-size:14px;
-  font-weight:600;
-  color:var(--text);
-  display:block;
-}
+    .principle-card .principle-meaning{
+      font-size:11px;
+      color:var(--muted);
+      display:block;
+      margin-top:4px;
+      line-height:1.4;
+    }
 
-.principle-card .principle-meaning{
-  font-size:11px;
-  color:var(--muted);
-  display:block;
-  margin-top:4px;
-  line-height:1.4;
-}
+    @keyframes scrollPrinciples{
+      0%{
+        transform: translateX(0);
+      }
+      100%{
+        transform: translateX(-50%);
+      }
+    }
 
-@keyframes scrollPrinciples{
-  0%{
-    transform: translateX(0);
-  }
-  100%{
-    transform: translateX(-50%);
-  }
-}
+    /* ── ABOUT (now only for additional info) ────────────────── */
+    #sec-about{
+      padding-top:0px;
+      min-height:auto;
+    }
 
-/* ── SERVICES ─────────────────────────────────────────────── */
-#sec-services{}
+    /* ── SERVICES ─────────────────────────────────────────────── */
+    #sec-services{
+      padding-top: 0px;
+    }
 
-/* ── PREPAREDNESS ─────────────────────────────────────────── */
-#sec-prep{}
+    /* ── PREPAREDNESS ─────────────────────────────────────────── */
+    #sec-prep{}
 
-.prep-tabs{
-  display:flex;gap:8px;flex-wrap:wrap;
-  margin-bottom:28px;
-}
-.prep-tab{
-  padding:8px 18px;border-radius:8px;
-  border:1px solid var(--line);
-  background:none;color:var(--muted);
-  font-size:13px;cursor:pointer;
-  transition:all .2s;
-}
-.prep-tab.active,.prep-tab:hover{
-  border-color:var(--red);color:var(--text);
-  background:var(--red-glow);
-}
-.prep-panel{display:none;}
-.prep-panel.active{display:block;}
-.prep-step{
-  display:flex;align-items:flex-start;gap:16px;
-  padding:16px 0;border-bottom:1px solid var(--line);
-}
-.prep-step:last-child{border-bottom:none;}
-.prep-num{
-  font-size:12px;color:var(--red);
-  font-weight:700;letter-spacing:2px;
-  min-width:36px;padding-top:2px;
-}
+    .prep-tabs{
+      display:flex;gap:8px;flex-wrap:wrap;
+      margin-bottom:28px;
+    }
+    .prep-tab{
+      padding:8px 18px;border-radius:8px;
+      border:1px solid var(--line);
+      background:none;color:var(--muted);
+      font-size:13px;cursor:pointer;
+      transition:all .2s;
+    }
+    .prep-tab.active,.prep-tab:hover{
+      border-color:var(--red);color:var(--text);
+      background:var(--red-glow);
+    }
+    .prep-panel{display:none;}
+    .prep-panel.active{display:block;}
+    .prep-step{
+      display:flex;align-items:flex-start;gap:16px;
+      padding:16px 0;border-bottom:1px solid var(--line);
+    }
+    .prep-step:last-child{border-bottom:none;}
+    .prep-num{
+      font-size:12px;color:var(--red);
+      font-weight:700;letter-spacing:2px;
+      min-width:36px;padding-top:2px;
+    }
 
-/* ── NEWS ─────────────────────────────────────────────────── */
-#sec-news{}
-.news-card{
-  position:relative;overflow:hidden;
-}
-.news-badge{
-  display:inline-block;
-  font-size:10px;letter-spacing:2px;text-transform:uppercase;
-  background:var(--red);color:#fff;
-  padding:3px 10px;border-radius:4px;
-  margin-bottom:10px;
-}
-.news-date{font-size:11px;color:var(--muted);margin-bottom:6px;}
+    /* ── NEWS ─────────────────────────────────────────────────── */
+    #sec-news{}
+    .news-card{
+      position:relative;overflow:hidden;
+    }
+    .news-badge{
+      display:inline-block;
+      font-size:10px;letter-spacing:2px;text-transform:uppercase;
+      background:var(--red);color:#fff;
+      padding:3px 10px;border-radius:4px;
+      margin-bottom:10px;
+    }
+    .news-date{display:none;}
 
-/* ── GALLERY ──────────────────────────────────────────────── */
-#sec-gallery{}
-.gallery-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:16px;
-}
-.gallery-item{
-  aspect-ratio:4/3;
-  border-radius:12px;
-  background:var(--card);
-  border:1px solid var(--line);
-  overflow:hidden;
-  transition:all .3s ease;
-  cursor:pointer;
-  position:relative;
-}
-.gallery-item:hover{
-  transform:scale(1.03);
-  border-color:var(--red);
-  box-shadow:0 8px 40px var(--red-glow);
-  z-index:2;
-}
-.gallery-item img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  display:block;
-  transition:transform .3s ease;
-}
-.gallery-item:hover img{
-  transform:scale(1.05);
-}
-.gallery-item .gallery-overlay{
-  position:absolute;
-  inset:0;
-  background:linear-gradient(to top, rgba(11,12,16,0.8) 0%, transparent 60%);
-  display:flex;
-  align-items:flex-end;
-  justify-content:center;
-  padding:16px;
-  opacity:0;
-  transition:opacity .3s ease;
-}
-.gallery-item:hover .gallery-overlay{
-  opacity:1;
-}
-.gallery-item .gallery-overlay span{
-  font-size:12px;
-  font-weight:600;
-  color:var(--text);
-  letter-spacing:1px;
-  text-transform:uppercase;
-  text-align:center;
-}
-.gallery-item .gallery-icon{
-  font-size:60px;
-  opacity:0.3;
-}
-.gallery-item .fallback-icon{
-  font-size:60px;
-  opacity:0.3;
-  display:none;
-}
+    /* ── GALLERY ──────────────────────────────────────────────── */
+    #sec-gallery{}
+    .gallery-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+    }
+    .gallery-item{
+      aspect-ratio:4/3;
+      border-radius:12px;
+      background:var(--card);
+      border:1px solid var(--line);
+      overflow:hidden;
+      transition:all .3s ease;
+      cursor:pointer;
+      position:relative;
+    }
+    .gallery-item:hover{
+      transform:scale(1.03);
+      border-color:var(--red);
+      box-shadow:0 8px 40px var(--red-glow);
+      z-index:2;
+    }
+    .gallery-item img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      transition:transform .3s ease;
+    }
+    .gallery-item:hover img{
+      transform:scale(1.05);
+    }
+    .gallery-item .gallery-overlay{
+      position:absolute;
+      inset:0;
+      background:linear-gradient(to top, rgba(11,12,16,0.8) 0%, transparent 60%);
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      padding:16px;
+      opacity:0;
+      transition:opacity .3s ease;
+    }
+    .gallery-item:hover .gallery-overlay{
+      opacity:1;
+    }
+    .gallery-item .gallery-overlay span{
+      font-size:12px;
+      font-weight:600;
+      color:var(--text);
+      letter-spacing:1px;
+      text-transform:uppercase;
+      text-align:center;
+    }
+    .gallery-item .gallery-icon{
+      font-size:60px;
+      opacity:0.3;
+    }
+    .gallery-item .fallback-icon{
+      font-size:60px;
+      opacity:0.3;
+      display:none;
+    }
 
-/* ── CONTACT ──────────────────────────────────────────────── */
-#sec-contact{}
-.contact-layout{
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:40px;
-}
-.contact-item{
-  display:flex;align-items:flex-start;gap:16px;
-  padding:20px 0;border-bottom:1px solid var(--line);
-}
-.contact-item:last-child{border-bottom:none;}
-.contact-icon{font-size:20px;margin-top:2px;}
-.contact-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:4px;}
-.contact-value{font-size:14px;color:var(--text);}
-.contact-value a{color:var(--text);text-decoration:none;}
-.contact-value a:hover{color:var(--red);}
+    /* ── CONTACT ──────────────────────────────────────────────── */
+    #sec-contact{}
+    .contact-layout{
+      display:grid;grid-template-columns:1fr 1fr;
+      gap:40px;
+    }
+    .contact-item{
+      display:flex;align-items:flex-start;gap:16px;
+      padding:20px 0;border-bottom:1px solid var(--line);
+    }
+    .contact-item:last-child{border-bottom:none;}
+    .contact-icon{font-size:20px;margin-top:2px;}
+    .contact-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:4px;}
+    .contact-value{font-size:14px;color:var(--text);}
+    .contact-value a{color:var(--text);text-decoration:none;}
+    .contact-value a:hover{color:var(--red);}
 
-.social-row{display:flex;gap:10px;margin-top:20px;}
-.social-btn{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:10px 16px;border-radius:8px;
-  border:1px solid var(--line);
-  color:var(--muted);font-size:13px;text-decoration:none;
-  transition:all .2s;
-}
-.social-btn:hover{border-color:var(--red);color:var(--red);}
+    .social-row{display:flex;gap:10px;margin-top:20px;}
+    .social-btn{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:10px 16px;border-radius:8px;
+      border:1px solid var(--line);
+      color:var(--muted);font-size:13px;text-decoration:none;
+      transition:all .2s;
+    }
+    .social-btn:hover{border-color:var(--red);color:var(--red);}
 
-.slogan-box{
-  margin-top:40px;padding:28px;
-  border:1px solid var(--line);border-radius:14px;
-  background:var(--card);
-}
-.slogan-box p{
-  font-size:18px;font-style:italic;
-  color:var(--muted);line-height:1.8;
-}
-.slogan-box p + p{margin-top:10px;}
+    .slogan-box{
+      margin-top:40px;padding:28px;
+      border:1px solid var(--line);border-radius:14px;
+      background:var(--card);
+    }
+    .slogan-box p{
+      font-size:18px;font-style:italic;
+      color:var(--muted);line-height:1.8;
+    }
+    .slogan-box p + p{margin-top:10px;}
 
-/* ── FOOTER ──────────────────────────────────────────────── */
-footer{
-  padding:24px 6%;
-  border-top:1px solid var(--line);
-  display:flex;justify-content:space-between;align-items:center;
-  flex-wrap:wrap;gap:12px;
-}
-footer p{font-size:12px;color:var(--muted);}
-footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
+    /* ── FOOTER ──────────────────────────────────────────────── */
+    footer{
+      padding:24px 6%;
+      border-top:1px solid var(--line);
+      display:flex;justify-content:space-between;align-items:center;
+      flex-wrap:wrap;gap:12px;
+    }
+    footer p{font-size:12px;color:var(--muted);}
+    footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
 
-/* ── RESPONSIVE ──────────────────────────────────────────── */
-@media(max-width:900px){
-  .about-layout,.contact-layout,.grid-2,.grid-3{grid-template-columns:1fr;}
-  .progress-sidebar{display:none;}
-  .nav-burger{display:block;}
-  nav.desktop-nav{display:none;}
-  .gallery-grid{grid-template-columns:1fr 1fr;}
-  .hero-stats{grid-template-columns:1fr 1fr;}
-  .lang-switcher{display:none;}
-  .principle-card{width:160px;}
-  .expand-details-inner .detail-grid{grid-template-columns:1fr;}
-}
-@media(max-width:560px){
-  .section{padding:100px 5% 60px;}
-  .gallery-grid{grid-template-columns:1fr 1fr;}
-  .hero-stats{grid-template-columns:1fr 1fr;gap:10px;}
-  .hero-stat{padding:14px 10px;}
-  .hero-stat .num{font-size:1.4rem;}
-  .principle-card{width:140px;}
-  .principle-card .principle-name{font-size:12px;}
-}
+    /* ── RESPONSIVE ──────────────────────────────────────────── */
+    @media(max-width:900px){
+      #sec-who-we-are .section-inner,
+      .about-layout,
+      .contact-layout,
+      .grid-2,
+      .grid-3{grid-template-columns:1fr;}
+      .progress-sidebar{display:none;}
+      .nav-burger{display:block;}
+      nav.desktop-nav{display:none;}
+      .gallery-grid{grid-template-columns:1fr 1fr;}
+      .hero-stats{grid-template-columns:1fr 1fr;}
+      .lang-switcher{display:none;}
+      .principle-card{width:160px;}
+      .expand-details-inner .detail-grid{grid-template-columns:1fr;}
+      .expand-details-inner .image-pair {
+        flex-direction: column;
+      }
+      .mission-vision-grid{
+        grid-template-columns:1fr;
+      }
+    }
+    @media(max-width:560px){
+      .section{padding:100px 5% 60px;}
+      #sec-who-we-are{padding:80px 5% 60px;}
+      .gallery-grid{grid-template-columns:1fr 1fr;}
+      .hero-stats{grid-template-columns:1fr 1fr;gap:10px;}
+      .hero-stat{padding:14px 10px;}
+      .hero-stat .num{font-size:1.4rem;}
+      .principle-card{width:140px;}
+      .principle-card .principle-name{font-size:12px;}
+    }
 
-/* ── FADE-IN ANIM ─────────────────────────────────────────── */
-.fade-up{
-  opacity:0;
-  transform:translateY(28px);
-  transition:opacity .6s ease, transform .6s ease;
-}
-.fade-up.visible{opacity:1;transform:translateY(0);}
+    /* ── FADE-IN ANIM ─────────────────────────────────────────── */
+    .fade-up{
+      opacity:0;
+      transform:translateY(28px);
+      transition:opacity .6s ease, transform .6s ease;
+    }
+    .fade-up.visible{opacity:1;transform:translateY(0);}
 
-/* ── EXPAND ANIMATIONS ────────────────────────────────────── */
-@keyframes slideDown{
-  from{
-    opacity:0;
-    transform:translateY(-10px);
-  }
-  to{
-    opacity:1;
-    transform:translateY(0);
-  }
-}
-.expand-details-inner{
-  animation:slideDown .4s ease forwards;
-}
-</style>
+    /* ── EXPAND ANIMATIONS ────────────────────────────────────── */
+    @keyframes slideDown{
+      from{
+        opacity:0;
+        transform:translateY(-10px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+    .expand-details-inner{
+      animation:slideDown .4s ease forwards;
+    }
+  </style>
 </head>
 <body>
 
@@ -857,7 +934,7 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
   <div class="header-right">
     <nav class="desktop-nav">
       <a href="#sec-home" class="nav-item active" data-en="Home" data-am="መነሻ">Home</a>
-      <a href="#sec-about" class="nav-item" data-en="About" data-am="ስለኛ">About</a>
+      <a href="#sec-who-we-are" class="nav-item" data-en="About" data-am="ስለኛ">About</a>
       <a href="#sec-services" class="nav-item" data-en="Services" data-am="አገልግሎቶች">Services</a>
       <a href="#sec-prep" class="nav-item" data-en="Preparedness" data-am="ዝግጁነት">Preparedness</a>
       <a href="#sec-news" class="nav-item" data-en="News" data-am="ዜና">News</a>
@@ -876,7 +953,7 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
 <div class="mobile-nav" id="mobile-nav">
   <button class="mobile-nav-close" id="close-nav">✕</button>
   <a href="#sec-home" onclick="closeMobileNav()" data-en="Home" data-am="መነሻ">Home</a>
-  <a href="#sec-about" onclick="closeMobileNav()" data-en="About" data-am="ስለኛ">About</a>
+  <a href="#sec-who-we-are" onclick="closeMobileNav()" data-en="About" data-am="ስለኛ">About</a>
   <a href="#sec-services" onclick="closeMobileNav()" data-en="Services" data-am="አገልግሎቶች">Services</a>
   <a href="#sec-prep" onclick="closeMobileNav()" data-en="Preparedness" data-am="ዝግጁነት">Preparedness</a>
   <a href="#sec-news" onclick="closeMobileNav()" data-en="News" data-am="ዜና">News</a>
@@ -896,7 +973,7 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
   </div>
   <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-0"></div></div>
   <div class="prog-item">
-    <a href="#sec-about" class="prog-link">02</a>
+    <a href="#sec-who-we-are" class="prog-link">02</a>
     <div class="prog-dot" id="dot-1"></div>
   </div>
   <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-1"></div></div>
@@ -935,20 +1012,20 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
       Humanity<br/><span class="red">First,</span> Always.
     </h1>
     <p class="hero-desc" data-en="The Harar Red Cross Society is a humanitarian organization operating in the Harar Region of Ethiopia. We save lives, provide emergency assistance, support disaster response, and strengthen community resilience through health and safety programs, including pharmacy services and essential drug supply."
-        data-am="የሃራር ቀይ መስቀል ማህበር በኢትዮጵያ ሃራር ክልል ውስጥ የሚሰራ የሰብአዊ ድርጅት ነው። ህይወትን እናድናለን፣ የአደጋ ጊዜ እርዳታ እንሰጣለን፣ የአደጋ ምላሽን እንደግፋለን እንዲሁም የፋርማሲ አገልግሎቶችን እና አስፈላጊ መድሃኒቶችን ጨምሮ በጤና እና ደህንነት ፕሮግራሞች የህብረተሰብን የመቋቋም አቅም እናጠናክራለን።">
+       data-am="የሃራር ቀይ መስቀል ማህበር በኢትዮጵያ ሃራር ክልል ውስጥ የሚሰራ የሰብአዊ ድርጅት ነው። ህይወትን እናድናለን፣ የአደጋ ጊዜ እርዳታ እንሰጣለን፣ የአደጋ ምላሽን እንደግፋለን እንዲሁም የፋርማሲ አገልግሎቶችን እና አስፈላጊ መድሃኒቶችን ጨምሮ በጤና እና ደህንነት ፕሮግራሞች የህብረተሰብን የመቋቋም አቅም እናጠናክራለን።">
       The Harar Red Cross Society is a humanitarian organization operating in the Harar Region of Ethiopia. We save lives, provide emergency assistance, support disaster response, and strengthen community resilience through health and safety programs, including pharmacy services and essential drug supply.
     </p>
     <div class="btn-row">
       <a href="#sec-services" class="btn btn-primary" data-en="Our Services →" data-am="አገልግሎቶቻችን →">Our Services →</a>
-      <a href="#sec-about" class="btn btn-outline" data-en="Learn More" data-am="ተጨማሪ ይወቁ">Learn More</a>
+      <a href="#sec-who-we-are" class="btn btn-outline" data-en="Learn More" data-am="ተጨማሪ ይወቁ">Learn More</a>
     </div>
     <div class="hero-stats">
       <div class="hero-stat">
-        <span class="num" data-en="122" data-am="122">122</span>
+        <span class="num" data-en="400+" data-am="400+">400+</span>
         <span class="label" data-en="Active Volunteers" data-am="ንቁ በጎ ፈቃደኞች">Active Volunteers</span>
       </div>
       <div class="hero-stat">
-        <span class="num" data-en="3,996" data-am="3,996">3,996</span>
+        <span class="num" data-en="8,000+" data-am="8,000+">8,000+</span>
         <span class="label" data-en="Members" data-am="አባላት">Members</span>
       </div>
       <div class="hero-stat">
@@ -963,115 +1040,120 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
   </div>
 </section>
 
-<!-- ═══════════════════ SECTION 02 — ABOUT ════════════════════ -->
-<section class="section" id="sec-about">
+<!-- ═══════════════════ SECTION 02 — WHO WE ARE (NEW) ════════════ -->
+<section class="section" id="sec-who-we-are">
   <div class="section-inner">
-    <div class="about-layout">
-      <div class="fade-up">
-        <div class="eyebrow" data-en="Who We Are" data-am="እኛ ማን ነን">Who We Are</div>
-        <h2 class="section-title" data-en="About the<br/><span>Harar Branch</span>" data-am="ስለ <br/><span>ሃራር ቅርንጫፍ</span>">About the<br/><span>Harar Branch</span></h2>
-        <p class="section-lead" data-en="Founded in 1975, the Harar Red Cross Society is a branch of the <strong>Ethiopian Red Cross Society</strong> and the broader International Red Cross and Red Crescent Movement. We operate with strict neutrality, impartiality, and independence to serve all people in need."
-           data-am="እ.ኤ.አ. በ1975 የተቋቋመው የሃራር ቀይ መስቀል ማህበር የ<strong>ኢትዮጵያ ቀይ መስቀል ማህበር</strong> እና የአለም አቀፍ ቀይ መስቀል እና ቀይ ጨረቃ ንቅናቄ አካል ነው። ሁሉንም ተቸጋሪ ሰዎች ለማገልገል በጥብቅ ገለልተኛ፣ ፍትሃዊ እና ገለልተኛ በሆነ መንገድ እንሰራለን።">
-          Founded in 1975, the Harar Red Cross Society is a branch of the <strong>Ethiopian Red Cross Society</strong> and the broader International Red Cross and Red Crescent Movement. We operate with strict neutrality, impartiality, and independence to serve all people in need.
-        </p>
-        <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:28px;" data-en="Our teams provide humanitarian aid in emergencies and disasters, run first-aid and community education programmes, and work tirelessly to alleviate human suffering across the Harar region. We also provide pharmacy services and essential medicines at affordable prices."
-           data-am="ቡድኖቻችን በአደጋ እና በድንገተኛ አደጋዎች ሰብአዊ እርዳታ ይሰጣሉ፣ የመጀመሪያ እርዳታ እና የማህበረሰብ ትምህርት ፕሮግራሞችን ያካሂዳሉ፣ እንዲሁም በሃራር ክልል ውስጥ የሰውን ስቃይ ለማቃለል ያለማቋረጥ ይሰራሉ። እንዲሁም የፋርማሲ አገልግሎቶችን እና አስፈላጊ መድሃኒቶችን በተመጣጣኝ ዋጋ እናቀርባለን።">
-          Our teams provide humanitarian aid in emergencies and disasters, run first-aid and community education programmes, and work tirelessly to alleviate human suffering across the Harar region. We also provide pharmacy services and essential medicines at affordable prices.
-        </p>
-        <div class="sub-label" style="margin-bottom:12px;" data-en="Mission &amp; Vision" data-am="ተልዕኮ እና ራዕይ">Mission &amp; Vision</div>
-        <div class="grid-2" style="margin-bottom:28px;">
-          <div class="card">
-            <h3 data-en="Mission" data-am="ተልዕኮ">Mission</h3>
-            <p data-en="Prevent and alleviate human suffering and protect life and dignity in the Harar region." data-am="በሃራር ክልል የሰውን ስቃይ መከላከል እና ማቃለል እንዲሁም ህይወትን እና ክብርን መጠበቅ።">Prevent and alleviate human suffering and protect life and dignity in the Harar region.</p>
-          </div>
-          <div class="card">
-            <h3 data-en="Vision" data-am="ራዕይ">Vision</h3>
-            <p data-en="A resilient Harar community where every individual has access to essential emergency services and medicines." data-am="የተቋቋመ የሃራር ማህበረሰብ ሁሉም ግለሰብ አስፈላጊ የአደጋ ጊዜ አገልግሎቶችን እና መድሃኒቶችን የሚያገኝበት።">A resilient Harar community where every individual has access to essential emergency services and medicines.</p>
-          </div>
-        </div>
+    <div class="who-content fade-up">
+      <div class="eyebrow" data-en="Who We Are" data-am="እኛ ማን ነን">Who We Are</div>
+      <h2 class="section-title" data-en="About the<br/><span>Harar Branch</span>" data-am="ስለ <br/><span>ሃራር ቅርንጫፍ</span>">About the<br/><span>Harar Branch</span></h2>
+      <p class="who-description" data-en="Founded in 1975, the Harar Red Cross Society is a branch of the <strong>Ethiopian Red Cross Society</strong> and the broader International Red Cross and Red Crescent Movement. We operate with strict neutrality, impartiality, and independence to serve all people in need."
+         data-am="እ.ኤ.አ. በ1975 የተቋቋመው የሃራር ቀይ መስቀል ማህበር የ<strong>ኢትዮጵያ ቀይ መስቀል ማህበር</strong> እና የአለም አቀፍ ቀይ መስቀል እና ቀይ ጨረቃ ንቅናቄ አካል ነው። ሁሉንም ተቸጋሪ ሰዎች ለማገልገል በጥብቅ ገለልተኛ፣ ፍትሃዊ እና ገለልተኛ በሆነ መንገድ እንሰራለን።">
+        Founded in 1975, the Harar Red Cross Society is a branch of the <strong>Ethiopian Red Cross Society</strong> and the broader International Red Cross and Red Crescent Movement. We operate with strict neutrality, impartiality, and independence to serve all people in need.
+      </p>
+      <p class="who-description" data-en="Our teams provide humanitarian aid in emergencies and disasters, run first-aid and community education programmes, and work tirelessly to alleviate human suffering across the Harar region. We also provide pharmacy services and essential medicines at affordable prices."
+         data-am="ቡድኖቻችን በአደጋ እና በድንገተኛ አደጋዎች ሰብአዊ እርዳታ ይሰጣሉ፣ የመጀመሪያ እርዳታ እና የማህበረሰብ ትምህርት ፕሮግራሞችን ያካሂዳሉ፣ እንዲሁም በሃራር ክልል ውስጥ የሰውን ስቃይ ለማቃለል ያለማቋረጥ ይሰራሉ። እንዲሁም የፋርማሲ አገልግሎቶችን እና አስፈላጊ መድሃኒቶችን በተመጣጣኝ ዋጋ እናቀርባለን።">
+        Our teams provide humanitarian aid in emergencies and disasters, run first-aid and community education programmes, and work tirelessly to alleviate human suffering across the Harar region. We also provide pharmacy services and essential medicines at affordable prices.
+      </p>
 
-        <!-- ─── CORE PRINCIPLES CAROUSEL ─── -->
-        <div class="sub-label" data-en="Core Principles" data-am="መሰረታዊ መርሆች">Core Principles</div>
-        <div class="principles-carousel">
-          <div class="principles-track">
-            <!-- Set 1 -->
-            <div class="principle-card">
-              <span class="principle-icon">❤️</span>
-              <span class="principle-name" data-en="Humanity" data-am="ሰብአዊነት">Humanity</span>
-              <span class="principle-meaning" data-en="Protect life &amp; health" data-am="ህይወት እና ጤናን መጠበቅ">Protect life &amp; health</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">⚖️</span>
-              <span class="principle-name" data-en="Impartiality" data-am="ፍትሃዊነት">Impartiality</span>
-              <span class="principle-meaning" data-en="No discrimination" data-am="ምንም አድልዎ የለም">No discrimination</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">🕊️</span>
-              <span class="principle-name" data-en="Neutrality" data-am="ገለልተኝነት">Neutrality</span>
-              <span class="principle-meaning" data-en="No taking sides" data-am="ጎን አለመያዝ">No taking sides</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">🔗</span>
-              <span class="principle-name" data-en="Independence" data-am="ነጻነት">Independence</span>
-              <span class="principle-meaning" data-en="Autonomous action" data-am="ራስን በራስ የማስተዳደር">Autonomous action</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">🤝</span>
-              <span class="principle-name" data-en="Voluntary Service" data-am="በጎ ፈቃድ አገልግሎት">Voluntary Service</span>
-              <span class="principle-meaning" data-en="Freewill to serve" data-am="በፈቃድ ማገልገል">Freewill to serve</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">🤲</span>
-              <span class="principle-name" data-en="Unity" data-am="አንድነት">Unity</span>
-              <span class="principle-meaning" data-en="One movement" data-am="አንድ ንቅናቄ">One movement</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">🌍</span>
-              <span class="principle-name" data-en="Universality" data-am="ሁለንተናዊነት">Universality</span>
-              <span class="principle-meaning" data-en="Global solidarity" data-am="ዓለም አቀፍ አንድነት">Global solidarity</span>
-            </div>
-            <!-- Set 2 (duplicate for seamless looping) -->
-            <div class="principle-card">
-              <span class="principle-icon">❤️</span>
-              <span class="principle-name" data-en="Humanity" data-am="ሰብአዊነት">Humanity</span>
-              <span class="principle-meaning" data-en="Protect life &amp; health" data-am="ህይወት እና ጤናን መጠበቅ">Protect life &amp; health</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">⚖️</span>
-              <span class="principle-name" data-en="Impartiality" data-am="ፍትሃዊነት">Impartiality</span>
-              <span class="principle-meaning" data-en="No discrimination" data-am="ምንም አድልዎ የለም">No discrimination</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">🕊️</span>
-              <span class="principle-name" data-en="Neutrality" data-am="ገለልተኝነት">Neutrality</span>
-              <span class="principle-meaning" data-en="No taking sides" data-am="ጎን አለመያዝ">No taking sides</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">🔗</span>
-              <span class="principle-name" data-en="Independence" data-am="ነጻነት">Independence</span>
-              <span class="principle-meaning" data-en="Autonomous action" data-am="ራስን በራስ የማስተዳደር">Autonomous action</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">🤝</span>
-              <span class="principle-name" data-en="Voluntary Service" data-am="በጎ ፈቃድ አገልግሎት">Voluntary Service</span>
-              <span class="principle-meaning" data-en="Freewill to serve" data-am="በፈቃድ ማገልገል">Freewill to serve</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">🤲</span>
-              <span class="principle-name" data-en="Unity" data-am="አንድነት">Unity</span>
-              <span class="principle-meaning" data-en="One movement" data-am="አንድ ንቅናቄ">One movement</span>
-            </div>
-            <div class="principle-card">
-              <span class="principle-icon">🌍</span>
-              <span class="principle-name" data-en="Universality" data-am="ሁለንተናዊነት">Universality</span>
-              <span class="principle-meaning" data-en="Global solidarity" data-am="ዓለም አቀፍ አንድነት">Global solidarity</span>
-            </div>
+      <!-- ─── MISSION & VISION (Shortened) ─── -->
+      <div class="mission-vision-grid">
+        <div class="card">
+          <h3 data-en="Mission" data-am="ተልዕኮ">Mission</h3>
+          <p data-en="To prevent and alleviate human suffering by providing timely, effective, and compassionate humanitarian services. We are committed to protecting life and dignity, promoting health and safety, and strengthening community resilience through emergency response, health programs, and volunteer engagement — serving all in need without discrimination."
+             data-am="ወቅታዊ፣ ውጤታማ እና አዛኝ ሰብአዊ አገልግሎቶችን በመስጠት የሰውን ስቃይ መከላከል እና ማቃለል። ህይወትን እና ክብርን ለመጠበቅ፣ ጤናን እና ደህንነትን ለማስተዋወቅ እንዲሁም በአደጋ ጊዜ ምላሽ፣ በጤና ፕሮግራሞች እና በበጎ ፈቃደኞች ተሳትፎ የህብረተሰብን የመቋቋም አቅም ለማጠናከር ቆርጠናል — ሁሉንም ተቸጋሪ ሰዎች ያለ አድልዎ ማገልገል።">
+            To prevent and alleviate human suffering by providing timely, effective, and compassionate humanitarian services. We are committed to protecting life and dignity, promoting health and safety, and strengthening community resilience through emergency response, health programs, and volunteer engagement — serving all in need without discrimination.
+          </p>
+        </div>
+        <div class="card">
+          <h3 data-en="Vision" data-am="ራዕይ">Vision</h3>
+          <p data-en="A resilient, healthy, and self-reliant Harar community where every individual has access to essential emergency services, quality healthcare, and life-saving support. We envision empowered communities, protected vulnerable groups, and humanitarian values embraced by all."
+             data-am="የተቋቋመ፣ ጤናማ እና ራስን የሚቻል የሃራር ማህበረሰብ ሁሉም ግለሰብ አስፈላጊ የአደጋ ጊዜ አገልግሎቶችን፣ ጥራት ያለው የጤና እንክብካቤ እና ህይወት አድን ድጋፍ የሚያገኝበት። የተጎላበቱ ማህበረሰቦች፣ የተጠበቁ ተጋላጭ ቡድኖች እና ሰብአዊ እሴቶች በሁሉም ዘንድ ተቀባይነት ያላቸውበት።">
+            A resilient, healthy, and self-reliant Harar community where every individual has access to essential emergency services, quality healthcare, and life-saving support. We envision empowered communities, protected vulnerable groups, and humanitarian values embraced by all.
+          </p>
+        </div>
+      </div>
+
+      <!-- ─── CORE PRINCIPLES CAROUSEL ─── -->
+      <div class="sub-label" style="margin-top:32px;" data-en="Core Principles" data-am="መሰረታዊ መርሆች">Core Principles</div>
+      <div class="principles-carousel">
+        <div class="principles-track">
+          <!-- Set 1 -->
+          <div class="principle-card">
+            <span class="principle-icon">❤️</span>
+            <span class="principle-name" data-en="Humanity" data-am="ሰብአዊነት">Humanity</span>
+            <span class="principle-meaning" data-en="Protect life &amp; health" data-am="ህይወት እና ጤናን መጠበቅ">Protect life &amp; health</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">⚖️</span>
+            <span class="principle-name" data-en="Impartiality" data-am="ፍትሃዊነት">Impartiality</span>
+            <span class="principle-meaning" data-en="No discrimination" data-am="ምንም አድልዎ የለም">No discrimination</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">🕊️</span>
+            <span class="principle-name" data-en="Neutrality" data-am="ገለልተኝነት">Neutrality</span>
+            <span class="principle-meaning" data-en="No taking sides" data-am="ጎን አለመያዝ">No taking sides</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">🔗</span>
+            <span class="principle-name" data-en="Independence" data-am="ነጻነት">Independence</span>
+            <span class="principle-meaning" data-en="Autonomous action" data-am="ራስን በራስ የማስተዳደር">Autonomous action</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">🤝</span>
+            <span class="principle-name" data-en="Voluntary Service" data-am="በጎ ፈቃድ አገልግሎት">Voluntary Service</span>
+            <span class="principle-meaning" data-en="Freewill to serve" data-am="በፈቃድ ማገልገል">Freewill to serve</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">🤲</span>
+            <span class="principle-name" data-en="Unity" data-am="አንድነት">Unity</span>
+            <span class="principle-meaning" data-en="One movement" data-am="አንድ ንቅናቄ">One movement</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">🌍</span>
+            <span class="principle-name" data-en="Universality" data-am="ሁለንተናዊነት">Universality</span>
+            <span class="principle-meaning" data-en="Global solidarity" data-am="ዓለም አቀፍ አንድነት">Global solidarity</span>
+          </div>
+          <!-- Set 2 (duplicate for seamless looping) -->
+          <div class="principle-card">
+            <span class="principle-icon">❤️</span>
+            <span class="principle-name" data-en="Humanity" data-am="ሰብአዊነት">Humanity</span>
+            <span class="principle-meaning" data-en="Protect life &amp; health" data-am="ህይወት እና ጤናን መጠበቅ">Protect life &amp; health</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">⚖️</span>
+            <span class="principle-name" data-en="Impartiality" data-am="ፍትሃዊነት">Impartiality</span>
+            <span class="principle-meaning" data-en="No discrimination" data-am="ምንም አድልዎ የለም">No discrimination</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">🕊️</span>
+            <span class="principle-name" data-en="Neutrality" data-am="ገለልተኝነት">Neutrality</span>
+            <span class="principle-meaning" data-en="No taking sides" data-am="ጎን አለመያዝ">No taking sides</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">🔗</span>
+            <span class="principle-name" data-en="Independence" data-am="ነጻነት">Independence</span>
+            <span class="principle-meaning" data-en="Autonomous action" data-am="ራስን በራስ የማስተዳደር">Autonomous action</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">🤝</span>
+            <span class="principle-name" data-en="Voluntary Service" data-am="በጎ ፈቃድ አገልግሎት">Voluntary Service</span>
+            <span class="principle-meaning" data-en="Freewill to serve" data-am="በፈቃድ ማገልገል">Freewill to serve</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">🤲</span>
+            <span class="principle-name" data-en="Unity" data-am="አንድነት">Unity</span>
+            <span class="principle-meaning" data-en="One movement" data-am="አንድ ንቅናቄ">One movement</span>
+          </div>
+          <div class="principle-card">
+            <span class="principle-icon">🌍</span>
+            <span class="principle-name" data-en="Universality" data-am="ሁለንተናዊነት">Universality</span>
+            <span class="principle-meaning" data-en="Global solidarity" data-am="ዓለም አቀፍ አንድነት">Global solidarity</span>
           </div>
         </div>
       </div>
-      <div class="about-img fade-up">
-        <span class="placeholder-icon">🏥</span>
-      </div>
+    </div>
+    <div class="who-image fade-up">
+      <span class="placeholder-icon">🏥</span>
     </div>
   </div>
 </section>
@@ -1083,7 +1165,7 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
     <h2 class="section-title fade-up" data-en="Services we<br/><span>provide</span>" data-am="የምንሰጣቸው<br/><span>አገልግሎቶች</span>">Services we<br/><span>provide</span></h2>
     <p class="section-lead fade-up" data-en="Delivering critical humanitarian services across Harar and surrounding communities." data-am="በሃራር እና በአካባቢው ማህበረሰቦች ውስጥ ወሳኝ ሰብአዊ አገልግሎቶችን መስጠት።">Delivering critical humanitarian services across Harar and surrounding communities.</p>
     <div class="grid-auto fade-up">
-      
+
       <!-- 1. EMERGENCY AMBULANCE SERVICES -->
       <div class="card service-expandable" onclick="toggleExpand(this)">
         <div class="card-content">
@@ -1094,6 +1176,7 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
         </div>
         <div class="expand-details">
           <div class="expand-details-inner">
+            <img src="https://i.imgur.com/TPRnMwo.jpg" alt="Emergency Ambulance Services" class="service-image" onerror="this.style.display='none'"/>
             <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="Our Emergency Ambulance Service provides fast, reliable, and life-saving medical transport for patients in critical condition across eastern and central Ethiopia. We are committed to ensuring that every patient receives timely care during emergencies, with fully equipped ambulances and trained medical personnel ready 24/7."
                data-am="የእኛ የአደጋ ጊዜ አምቡላንስ አገልግሎት በምስራቅ እና መካከለኛው ኢትዮጵያ ውስጥ ለአደጋ የተጋለጡ ህመምተኞች ፈጣን፣ አስተማማኝ እና ህይወት አድን የህክምና መጓጓዣ ይሰጣል። ሙሉ የታጠቁ አምቡላንሶች እና የሰለጠኑ የህክምና ባለሙያዎች 24/7 ዝግጁ ሆነው በአደጋ ጊዜ ሁሉ ህመምተኞች ወቅታዊ እርዳታ እንዲያገኙ ለማረጋገጥ ቆርጠናል።">
               Our Emergency Ambulance Service provides fast, reliable, and life-saving medical transport for patients in critical condition across eastern and central Ethiopia. We are committed to ensuring that every patient receives timely care during emergencies, with fully equipped ambulances and trained medical personnel ready 24/7.
@@ -1134,6 +1217,7 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
         </div>
         <div class="expand-details">
           <div class="expand-details-inner">
+            <img src="https://i.imgur.com/FwLobB3.jpg" alt="Pharmacy Services" class="service-image" onerror="this.style.display='none'"/>
             <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The Harar Red Cross Society operates its own pharmacy to ensure access to safe, affordable, and quality essential medicines for the community. The pharmacy plays an important role in supporting patients who receive care through our services, including emergency and referral cases."
                data-am="የሃራር ቀይ መስቀል ማህበር ለህብረተሰቡ ደህንነቱ የተጠበቀ፣ ተመጣጣኝ እና ጥራት ያለው አስፈላጊ መድሃኒቶችን ለማግኘት የራሱን ፋርማሲ ይሰራል። ፋርማሲው በአገልግሎቶቻችን አማካኝነት እንክብካቤ የሚያገኙ ታካሚዎችን በመደገፍ ረገድ ትልቅ ሚና ይጫወታል።">
               The Harar Red Cross Society operates its own pharmacy to ensure access to safe, affordable, and quality essential medicines for the community. The pharmacy plays an important role in supporting patients who receive care through our services, including emergency and referral cases.
@@ -1167,6 +1251,7 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
         </div>
         <div class="expand-details">
           <div class="expand-details-inner">
+            <img src="https://i.imgur.com/FgucSxz.jpg" alt="First Aid Training" class="service-image" onerror="this.style.display='none'"/>
             <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The First Aid Training program at the Harar Red Cross Society teaches essential life-saving skills to help people respond quickly during emergencies before medical help arrives."
                data-am="በሃራር ቀይ መስቀል ማህበር የመጀመሪያ እርዳታ ስልጠና ፕሮግራም የህክምና እርዳታ ከመድረሱ በፊት ሰዎች በአደጋ ጊዜ በፍጥነት ምላሽ እንዲሰጡ ለመርዳት አስፈላጊ ህይወት አድን ክህሎቶችን ያስተምራል።">
               The First Aid Training program at the Harar Red Cross Society teaches essential life-saving skills to help people respond quickly during emergencies before medical help arrives.
@@ -1190,7 +1275,41 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
         </div>
       </div>
 
-      <!-- 4. DISASTER RESPONSE -->
+      <!-- 4. YOUTH SERVICE -->
+      <div class="card service-expandable" onclick="toggleExpand(this)">
+        <div class="card-content">
+          <div class="card-icon">🧑‍🎓</div>
+          <h3 data-en="Youth Service" data-am="የወጣቶች አገልግሎት">Youth Service</h3>
+          <p data-en="Empowering young people through leadership, volunteerism, and humanitarian action." data-am="ወጣቶችን በአመራር፣ በበጎ ፈቃድ እና በሰብአዊ ተግባር ማብቃት።">Empowering young people through leadership, volunteerism, and humanitarian action.</p>
+          <span class="expand-toggle" data-en="Tap to learn more ▼" data-am="ተጨማሪ ለማወቅ ይንኩ ▼"><span class="arrow">▼</span></span>
+        </div>
+        <div class="expand-details">
+          <div class="expand-details-inner">
+            <div class="image-pair">
+              <img src="https://i.imgur.com/nC19HPA.jpg" alt="Youth Service Activity" class="service-image" onerror="this.style.display='none'"/>
+              <img src="https://i.imgur.com/6DXmZQI.jpg" alt="Youth Service Program" class="service-image" onerror="this.style.display='none'"/>
+            </div>
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The Harar Red Cross Society Youth Service program engages young people in meaningful humanitarian work, developing future leaders who are committed to serving their communities. Through training, mentorship, and hands-on experience, youth members gain valuable skills in emergency response, health promotion, and community development."
+               data-am="የሃራር ቀይ መስቀል ማህበር የወጣቶች አገልግሎት ፕሮግራም ወጣቶችን በትርጉም በተሞላ ሰብአዊ ስራ ያሳትፋል፣ ማህበረሰባቸውን ለማገልገል ቁርጠኛ የሆኑ የወደፊት መሪዎችን ያፈራል። በስልጠና፣ በአማካሪነት እና በተግባራዊ ልምድ የወጣት አባላት በአደጋ ጊዜ ምላሽ፣ በጤና ማስተዋወቅ እና በማህበረሰብ ልማት ውስጥ ጠቃሚ ክህሎቶችን ያገኛሉ።">
+              The Harar Red Cross Society Youth Service program engages young people in meaningful humanitarian work, developing future leaders who are committed to serving their communities. Through training, mentorship, and hands-on experience, youth members gain valuable skills in emergency response, health promotion, and community development.
+            </p>
+            <strong style="color:var(--text);font-size:14px;display:block;margin:12px 0 6px;" data-en="Key Activities:" data-am="ቁልፍ ተግባራት:">Key Activities:</strong>
+            <ul class="feature-list">
+              <li data-en="Youth leadership and development programs" data-am="የወጣቶች አመራር እና ልማት ፕሮግራሞች">Youth leadership and development programs</li>
+              <li data-en="Community service and volunteer projects" data-am="የማህበረሰብ አገልግሎት እና የበጎ ፈቃደኞች ፕሮጀክቶች">Community service and volunteer projects</li>
+              <li data-en="First aid and emergency preparedness training for youth" data-am="ለወጣቶች የመጀመሪያ እርዳታ እና የአደጋ ዝግጁነት ስልጠና">First aid and emergency preparedness training for youth</li>
+              <li data-en="Health awareness campaigns in schools" data-am="በትምህርት ቤቶች ውስጥ የጤና ግንዛቤ ዘመቻዎች">Health awareness campaigns in schools</li>
+              <li data-en="Peer education and mentorship opportunities" data-am="የእኩዮች ትምህርት እና የአማካሪነት እድሎች">Peer education and mentorship opportunities</li>
+            </ul>
+            <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:12px;padding:12px;background:var(--red-glow);border-radius:8px;border:1px solid rgba(214,40,40,0.2);" data-en="Through youth engagement, the Harar Red Cross Society is building a new generation of humanitarians who will continue to serve their communities with compassion, integrity, and dedication."
+               data-am="በወጣቶች ተሳትፎ፣ የሃራር ቀይ መስቀል ማህበር ማህበረሰባቸውን በአዝናነት፣ በታማኝነት እና በቁርጠኝነት ማገልገላቸውን የሚቀጥሉ አዲስ የሰብአዊ ትውልድ እየገነባ ነው።">
+              Through youth engagement, the Harar Red Cross Society is building a new generation of humanitarians who will continue to serve their communities with compassion, integrity, and dedication.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. DISASTER RESPONSE -->
       <div class="card service-expandable" onclick="toggleExpand(this)">
         <div class="card-content">
           <div class="card-icon">🌍</div>
@@ -1224,7 +1343,7 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
         </div>
       </div>
 
-      <!-- 5. FAMILY REUNIFICATION -->
+      <!-- 6. FAMILY REUNIFICATION -->
       <div class="card service-expandable" onclick="toggleExpand(this)">
         <div class="card-content">
           <div class="card-icon">👨‍👩‍👧</div>
@@ -1257,7 +1376,7 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
         </div>
       </div>
 
-      <!-- 6. COMMUNITY EDUCATION -->
+      <!-- 7. COMMUNITY EDUCATION -->
       <div class="card service-expandable" onclick="toggleExpand(this)">
         <div class="card-content">
           <div class="card-icon">📚</div>
@@ -1267,6 +1386,7 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
         </div>
         <div class="expand-details">
           <div class="expand-details-inner">
+            <img src="https://i.imgur.com/JeexMCB.jpg" alt="Community Education" class="service-image" onerror="this.style.display='none'"/>
             <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The Harar Red Cross Society runs Community Education programs to raise awareness on health, safety, and emergency preparedness across the region. These programs help people build knowledge and skills to prevent risks and respond effectively during emergencies."
                data-am="የሃራር ቀይ መስቀል ማህበር በክልሉ ውስጥ ስለ ጤና፣ ደህንነት እና የአደጋ ጊዜ ዝግጁነት ግንዛቤን ለማሳደግ የማህበረሰብ ትምህርት ፕሮግራሞችን ያካሂዳል። እነዚህ ፕሮግራሞች ሰዎች አደጋዎችን ለመከላከል እና በአደጋ ጊዜ ውጤታማ ምላሽ ለመስጠት እውቀት እና ክህሎት እንዲገነቡ ይረዳሉ።">
               The Harar Red Cross Society runs Community Education programs to raise awareness on health, safety, and emergency preparedness across the region. These programs help people build knowledge and skills to prevent risks and respond effectively during emergencies.
@@ -1285,6 +1405,37 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
             <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:12px;padding:12px;background:var(--red-glow);border-radius:8px;border:1px solid rgba(214,40,40,0.2);" data-en="Through these campaigns, the Harar Red Cross Society empowers young people and communities to become more informed, responsible, and prepared for emergencies."
                data-am="በእነዚህ ዘመቻዎች፣ የሃራር ቀይ መስቀል ማህበር ወጣቶችን እና ማህበረሰቦችን የበለጠ እውቀት ያላቸው፣ ሃላፊነት የሚሰማቸው እና ለአደጋ ጊዜ ዝግጁ እንዲሆኑ ያበረታታል።">
               Through these campaigns, the Harar Red Cross Society empowers young people and communities to become more informed, responsible, and prepared for emergencies.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. INCOME-GENERATING ACTIVITIES -->
+      <div class="card service-expandable" onclick="toggleExpand(this)">
+        <div class="card-content">
+          <div class="card-icon">💰</div>
+          <h3 data-en="Income-Generating Activities" data-am="ገቢ የሚያስገኙ ተግባራት">Income-Generating Activities</h3>
+          <p data-en="Sustainable activities supporting humanitarian programs and community services." data-am="ሰብአዊ ፕሮግራሞችን እና የማህበረሰብ አገልግሎቶችን የሚደግፉ ዘላቂ ተግባራት።">Sustainable activities supporting humanitarian programs and community services.</p>
+          <span class="expand-toggle" data-en="Tap to learn more ▼" data-am="ተጨማሪ ለማወቅ ይንኩ ▼"><span class="arrow">▼</span></span>
+        </div>
+        <div class="expand-details">
+          <div class="expand-details-inner">
+            <div class="image-pair">
+              <img src="https://i.imgur.com/wiZlCqI.jpg" alt="Income Generating Activity 1" class="service-image" onerror="this.style.display='none'"/>
+              <img src="https://i.imgur.com/n7EvviQ.jpg" alt="Income Generating Activity 2" class="service-image" onerror="this.style.display='none'"/>
+            </div>
+            <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The Harar Red Cross Society carries out income-generating activities to support its humanitarian programs and ensure sustainable community services. These activities help strengthen the society's capacity to continue providing essential support to vulnerable people."
+               data-am="የሃራር ቀይ መስቀል ማህበር ሰብአዊ ፕሮግራሞቹን ለመደገፍ እና ዘላቂ የማህበረሰብ አገልግሎቶችን ለማረጋገጥ ገቢ የሚያስገኙ ተግባራትን ያካሂዳል። እነዚህ ተግባራት ማህበሩ ለተጋላጭ ሰዎች አስፈላጊ ድጋፍ መስጠቱን ለመቀጠል ያለውን አቅም ለማጠናከር ይረዳሉ።">
+              The Harar Red Cross Society carries out income-generating activities to support its humanitarian programs and ensure sustainable community services. These activities help strengthen the society's capacity to continue providing essential support to vulnerable people.
+            </p>
+            <strong style="color:var(--text);font-size:14px;display:block;margin:12px 0 6px;" data-en="Key Services:" data-am="ቁልፍ አገልግሎቶች:">Key Services:</strong>
+            <ul class="feature-list">
+              <li data-en="Ambulance referral services — safe and reliable patient transportation to appropriate medical facilities" data-am="የአምቡላንስ ማመሳከሪያ አገልግሎቶች — ተገቢ ወደሆኑ የህክምና ተቋማት ደህንነቱ የተጠበቀ እና አስተማማኝ የታካሚ ማጓጓዝ">Ambulance referral services — safe and reliable patient transportation to appropriate medical facilities</li>
+              <li data-en="Rental of tents and other equipment for community events, emergencies, and social gatherings" data-am="ለማህበረሰብ ዝግጅቶች፣ ድንገተኛ አደጋዎች እና ማህበራዊ ስብሰባዎች ድንኳኖችን እና ሌሎች መሳሪያዎችን ማከራየት">Rental of tents and other equipment for community events, emergencies, and social gatherings</li>
+            </ul>
+            <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-top:12px;padding:12px;background:var(--red-glow);border-radius:8px;border:1px solid rgba(214,40,40,0.2);" data-en="Through these activities, the Harar Red Cross Society generates resources that contribute to its mission of saving lives, supporting communities, and improving access to humanitarian services."
+               data-am="በእነዚህ ተግባራት፣ የሃራር ቀይ መስቀል ማህበር ህይወትን ለማዳን፣ ማህበረሰቦችን ለመደገፍ እና ሰብአዊ አገልግሎቶችን ተደራሽነት ለማሻሻል በሚያደርገው ተልዕኮ ላይ አስተዋፅዖ የሚያበረክቱ ሀብቶችን ያመነጫል።">
+              Through these activities, the Harar Red Cross Society generates resources that contribute to its mission of saving lives, supporting communities, and improving access to humanitarian services.
             </p>
           </div>
         </div>
@@ -1364,37 +1515,31 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
     <div class="grid-auto fade-up">
       <div class="card news-card">
         <div class="news-badge" data-en="Blood Drive" data-am="የደም ልገሳ">Blood Drive</div>
-        <div class="news-date">15 July 2026</div>
         <h3 data-en="Community Blood Donation Drive" data-am="የማህበረሰብ የደም ልገሳ ዘመቻ">Community Blood Donation Drive</h3>
         <p data-en="Join us at Harar Community Centre. Every donation saves up to three lives. All blood types urgently needed." data-am="በሃራር ማህበረሰብ ማእከል ይሳተፉ። እያንዳንዱ ልገሳ እስከ ሶስት ህይወት ያድናል። ሁሉም የደም ዓይነቶች በአስቸኳይ ያስፈልጋሉ።">Join us at Harar Community Centre. Every donation saves up to three lives. All blood types urgently needed.</p>
       </div>
       <div class="card news-card">
         <div class="news-badge" data-en="Training" data-am="ስልጠና">Training</div>
-        <div class="news-date">Every Saturday</div>
         <h3 data-en="Free First‑Aid Training Sessions" data-am="ነፃ የመጀመሪያ እርዳታ ስልጠና ክፍለ ጊዜዎች">Free First‑Aid Training Sessions</h3>
         <p data-en="Open to all community members. Learn CPR, bleeding control, and basic emergency response from certified instructors." data-am="ለሁሉም የማህበረሰብ አባላት ክፍት ነው። ሲፒአር፣ የደም መፍሰስ መቆጣጠር እና መሰረታዊ የአደጋ ጊዜ ምላሽ ከሰለጠኑ አስተማሪዎች ይማሩ።">Open to all community members. Learn CPR, bleeding control, and basic emergency response from certified instructors.</p>
       </div>
       <div class="card news-card">
         <div class="news-badge" data-en="Campaign" data-am="ዘመቻ">Campaign</div>
-        <div class="news-date">Starting 1 August 2026</div>
         <h3 data-en="School Health Awareness Campaign" data-am="የትምህርት ቤት የጤና ግንዛቤ ዘመቻ">School Health Awareness Campaign</h3>
         <p data-en="Hygiene, nutrition, and disease prevention workshops across 12 Harar schools. Free for all students and teachers." data-am="በ12 የሃራር ትምህርት ቤቶች የንፅህና፣ የአመጋገብ እና የበሽታ መከላከል አውደ ጥናቶች። ለሁሉም ተማሪዎች እና መምህራን ነፃ ነው።">Hygiene, nutrition, and disease prevention workshops across 12 Harar schools. Free for all students and teachers.</p>
       </div>
       <div class="card news-card">
         <div class="news-badge" data-en="Emergency Update" data-am="የአደጋ ጊዜ ዝማኔ">Emergency Update</div>
-        <div class="news-date">Ongoing</div>
         <h3 data-en="Flood Relief Operations Active" data-am="የጎርፍ እርዳታ ስራዎች በመካሄድ ላይ">Flood Relief Operations Active</h3>
         <p data-en="Our rapid response teams are providing emergency shelter, clean water, and medical care to flood-affected villages." data-am="የእኛ ፈጣን ምላሽ ቡድኖች በጎርፍ ለተጎዱ መንደሮች የአደጋ ጊዜ መጠለያ፣ ንጹህ ውሃ እና የህክምና እርዳታ እየሰጡ ነው።">Our rapid response teams are providing emergency shelter, clean water, and medical care to flood-affected villages.</p>
       </div>
       <div class="card news-card">
         <div class="news-badge" data-en="Volunteer" data-am="በጎ ፈቃደኛ">Volunteer</div>
-        <div class="news-date">Open Enrolment</div>
         <h3 data-en="Volunteer Recruitment Drive" data-am="የበጎ ፈቃደኞች ምዝገባ ዘመቻ">Volunteer Recruitment Drive</h3>
         <p data-en="We are looking for passionate individuals to join our emergency response, health, and community education teams." data-am="የአደጋ ጊዜ ምላሽ፣ ጤና እና ማህበረሰብ ትምህርት ቡድኖቻችንን ለመቀላቀል ትጋት ያላቸው ግለሰቦችን እየፈለግን ነው።">We are looking for passionate individuals to join our emergency response, health, and community education teams.</p>
       </div>
       <div class="card news-card">
         <div class="news-badge" data-en="Partnership" data-am="ሽርክና">Partnership</div>
-        <div class="news-date">June 2026</div>
         <h3 data-en="New Partnership with Harar Hospital" data-am="ከሃራር ሆስፒታል ጋር አዲስ ሽርክና">New Partnership with Harar Hospital</h3>
         <p data-en="We have formalised a partnership to co-run ambulance services and emergency training programmes across the region." data-am="በክልሉ ውስጥ የአምቡላንስ አገልግሎቶችን እና የአደጋ ጊዜ ስልጠና ፕሮግራሞችን በጋራ ለማስተዳደር ሽርክና ፈጥረናል።">We have formalised a partnership to co-run ambulance services and emergency training programmes across the region.</p>
       </div>
@@ -1409,42 +1554,42 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
     <h2 class="section-title fade-up" data-en="Gallery" data-am="ምስሎች">Gallery</h2>
     <p class="section-lead fade-up" data-en="A glimpse of our volunteers, ambulances, training sessions, and community support across Harar." data-am="በሃራር ውስጥ የበጎ ፈቃደኞቻችን፣ አምቡላንሶቻችን፣ የስልጠና ክፍለ ጊዜዎቻችን እና የማህበረሰብ ድጋፋችን ቅጽበታዊ እይታ።">A glimpse of our volunteers, ambulances, training sessions, and community support across Harar.</p>
     <div class="gallery-grid fade-up">
-      <!-- Image 1: https://imgur.com/xqR9Fwq -->
+      <!-- Image 1 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/xqR9Fwq.jpg" alt="Harar Red Cross - Image 1"/>
         <div class="gallery-overlay">
           <span data-en="Humanitarian Service" data-am="ሰብአዊ አገልግሎት">Humanitarian Service</span>
         </div>
       </div>
-      <!-- Image 2: https://imgur.com/GirEj4g -->
+      <!-- Image 2 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/GirEj4g.jpg" alt="Harar Red Cross - Image 2"/>
         <div class="gallery-overlay">
           <span data-en="Community Support" data-am="የማህበረሰብ ድጋፍ">Community Support</span>
         </div>
       </div>
-      <!-- Image 3: https://imgur.com/u61J9sq -->
+      <!-- Image 3 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/u61J9sq.jpg" alt="Harar Red Cross - Image 3"/>
         <div class="gallery-overlay">
           <span data-en="Emergency Response" data-am="የአደጋ ጊዜ ምላሽ">Emergency Response</span>
         </div>
       </div>
-      <!-- Image 4: https://imgur.com/B6UWQdP -->
+      <!-- Image 4 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/B6UWQdP.jpg" alt="Harar Red Cross - Image 4"/>
         <div class="gallery-overlay">
           <span data-en="Volunteer Work" data-am="የበጎ ፈቃደኞች ስራ">Volunteer Work</span>
         </div>
       </div>
-      <!-- Image 5: https://imgur.com/EjkZ8D7 -->
+      <!-- Image 5 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/EjkZ8D7.jpg" alt="Harar Red Cross - Image 5"/>
         <div class="gallery-overlay">
           <span data-en="Health &amp; Safety" data-am="ጤና እና ደህንነት">Health &amp; Safety</span>
         </div>
       </div>
-      <!-- Image 6: https://imgur.com/VxFmLI0 -->
+      <!-- Image 6 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/VxFmLI0.jpg" alt="Harar Red Cross - Image 6"/>
         <div class="gallery-overlay">
@@ -1466,7 +1611,7 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
           <span class="contact-icon">📍</span>
           <div>
             <div class="contact-label" data-en="Office Location" data-am="የቢሮ አድራሻ">Office Location</div>
-            <div class="contact-value" data-en="Shenkor, Harar, Harari Region, Ethiopia" data-am="ሸንኮር፣ ሃራር፣ ሃራሪ ክልል፣ ኢትዮጵያ">Shenkor, Harar, Harari Region, Ethiopia</div>
+            <div class="contact-value" data-en="Aboker, Harar, Harari Region, Ethiopia" data-am="አቦከር፣ ሃራር፣ ሃራሪ ክልል፣ ኢትዮጵያ">Aboker, Harar, Harari Region, Ethiopia</div>
           </div>
         </div>
         <div class="contact-item">
@@ -1490,10 +1635,10 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
             <div class="contact-value" data-en="Mon – Sat: 8:00 AM – 6:00 PM<br/>Emergency line: 24/7" data-am="ሰኞ – ቅዳሜ: 8:00 ጠዋት – 6:00 ማታ<br/>የአደጋ ጊዜ መስመር: 24/7">Mon – Sat: 8:00 AM – 6:00 PM<br/>Emergency line: 24/7</div>
           </div>
         </div>
-        <!-- Updated Social Row: Facebook and YouTube only -->
         <div class="social-row">
-          <a href="https://www.facebook.com/share/1L3zf3E3UW/" target="_blank" class="social-btn">📘 Facebook</a>
-          <a href="https://youtu.be/ZFD78npIiko" target="_blank" class="social-btn">▶️ YouTube</a>
+          <a href="#" class="social-btn">📘 Facebook</a>
+          <a href="#" class="social-btn">🐦 Twitter</a>
+          <a href="#" class="social-btn">📸 Instagram</a>
         </div>
       </div>
       <div>
@@ -1523,185 +1668,185 @@ footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
 <script>
-/* ──────────────────────────────────────────────────
-   3D PARTICLE BACKGROUND
-──────────────────────────────────────────────────── */
-(function(){
-  const canvas = document.getElementById('bg');
-  const scene  = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
-  const renderer = new THREE.WebGLRenderer({canvas, alpha:true});
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-
-  const geo = new THREE.BufferGeometry();
-  const count = 1400;
-  const pos = new Float32Array(count * 3);
-  for(let i = 0; i < count * 3; i++){
-    pos[i] = (Math.random() - 0.5) * 12;
-  }
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const mat = new THREE.PointsMaterial({color: 0xd62828, size: 0.012, sizeAttenuation:true});
-  const points = new THREE.Points(geo, mat);
-  scene.add(points);
-  camera.position.z = 5;
-
-  function animate(){
-    requestAnimationFrame(animate);
-    points.rotation.y += 0.0008;
-    points.rotation.x += 0.0004;
-    renderer.render(scene, camera);
-  }
-  animate();
-
-  window.addEventListener('resize', () => {
-    camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
+  /* ──────────────────────────────────────────────────
+     3D PARTICLE BACKGROUND
+  ──────────────────────────────────────────────────── */
+  (function(){
+    const canvas = document.getElementById('bg');
+    const scene  = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({canvas, alpha:true});
     renderer.setSize(innerWidth, innerHeight);
-  });
-})();
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 
-/* ──────────────────────────────────────────────────
-   LOADER
-──────────────────────────────────────────────────── */
-(function(){
-  const bar = document.getElementById('loader-bar');
-  const loader = document.getElementById('loader');
-  let pct = 0;
-  const iv = setInterval(() => {
-    pct += Math.random() * 14;
-    if(pct >= 100){
-      pct = 100;
-      clearInterval(iv);
-      setTimeout(() => {
-        loader.classList.add('hidden');
-        setTimeout(() => { loader.style.display='none'; }, 900);
-      }, 300);
+    const geo = new THREE.BufferGeometry();
+    const count = 1400;
+    const pos = new Float32Array(count * 3);
+    for(let i = 0; i < count * 3; i++){
+      pos[i] = (Math.random() - 0.5) * 12;
     }
-    bar.style.width = pct + '%';
-  }, 80);
-})();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({color: 0xd62828, size: 0.012, sizeAttenuation:true});
+    const points = new THREE.Points(geo, mat);
+    scene.add(points);
+    camera.position.z = 5;
 
-/* ──────────────────────────────────────────────────
-   MOBILE NAV
-──────────────────────────────────────────────────── */
-document.getElementById('burger-btn').addEventListener('click', () => {
-  document.getElementById('mobile-nav').classList.add('open');
-});
-document.getElementById('close-nav').addEventListener('click', closeMobileNav);
-function closeMobileNav(){
-  document.getElementById('mobile-nav').classList.remove('open');
-}
+    function animate(){
+      requestAnimationFrame(animate);
+      points.rotation.y += 0.0008;
+      points.rotation.x += 0.0004;
+      renderer.render(scene, camera);
+    }
+    animate();
 
-/* ──────────────────────────────────────────────────
-   SCROLL — progress sidebar + nav active + fade-ups
-──────────────────────────────────────────────────── */
-const sections = document.querySelectorAll('.section');
-const dots = document.querySelectorAll('.prog-dot');
-const navItems = document.querySelectorAll('.nav-item');
-const fadeEls = document.querySelectorAll('.fade-up');
+    window.addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+  })();
 
-const sectionIds = ['sec-home','sec-about','sec-services','sec-prep','sec-news','sec-gallery','sec-contact'];
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if(entry.isIntersecting){
-      const idx = sectionIds.indexOf(entry.target.id);
-      if(idx >= 0){
-        dots.forEach((d,i) => d.classList.toggle('active', i === idx));
-        navItems.forEach((n,i) => n.classList.toggle('active', i === idx));
+  /* ──────────────────────────────────────────────────
+     LOADER
+  ──────────────────────────────────────────────────── */
+  (function(){
+    const bar = document.getElementById('loader-bar');
+    const loader = document.getElementById('loader');
+    let pct = 0;
+    const iv = setInterval(() => {
+      pct += Math.random() * 14;
+      if(pct >= 100){
+        pct = 100;
+        clearInterval(iv);
+        setTimeout(() => {
+          loader.classList.add('hidden');
+          setTimeout(() => { loader.style.display='none'; }, 900);
+        }, 300);
       }
-    }
+      bar.style.width = pct + '%';
+    }, 80);
+  })();
+
+  /* ──────────────────────────────────────────────────
+     MOBILE NAV
+  ──────────────────────────────────────────────────── */
+  document.getElementById('burger-btn').addEventListener('click', () => {
+    document.getElementById('mobile-nav').classList.add('open');
   });
-}, {threshold: 0.4});
-
-sections.forEach(s => observer.observe(s));
-
-// fade-up observer
-const fadeObs = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if(entry.isIntersecting) entry.target.classList.add('visible');
-  });
-}, {threshold: 0.15});
-fadeEls.forEach(el => fadeObs.observe(el));
-
-/* ──────────────────────────────────────────────────
-   PREPAREDNESS TABS
-──────────────────────────────────────────────────── */
-function showPrep(id, btn){
-  document.querySelectorAll('.prep-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.prep-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('prep-' + id).classList.add('active');
-  btn.classList.add('active');
-}
-
-/* ──────────────────────────────────────────────────
-   EXPANDABLE SERVICE CARD
-──────────────────────────────────────────────────── */
-function toggleExpand(el) {
-  el.classList.toggle('expanded');
-  // Update the arrow text
-  const toggle = el.querySelector('.expand-toggle .arrow');
-  if (el.classList.contains('expanded')) {
-    toggle.textContent = '▲';
-  } else {
-    toggle.textContent = '▼';
+  document.getElementById('close-nav').addEventListener('click', closeMobileNav);
+  function closeMobileNav(){
+    document.getElementById('mobile-nav').classList.remove('open');
   }
-}
 
-/* ──────────────────────────────────────────────────
-   LANGUAGE SWITCHER
-──────────────────────────────────────────────────── */
-let currentLang = 'en';
+  /* ──────────────────────────────────────────────────
+     SCROLL — progress sidebar + nav active + fade-ups
+  ──────────────────────────────────────────────────── */
+  const sections = document.querySelectorAll('.section');
+  const dots = document.querySelectorAll('.prog-dot');
+  const navItems = document.querySelectorAll('.nav-item');
+  const fadeEls = document.querySelectorAll('.fade-up');
 
-function setLanguage(lang) {
-  currentLang = lang;
-  
-  // Update language buttons
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.textContent.trim() === (lang === 'en' ? 'EN' : 'አማ') || 
-                                    btn.textContent.trim() === (lang === 'en' ? 'English' : 'አማርኛ'));
-  });
-  
-  // Update all elements with data-en and data-am attributes
-  document.querySelectorAll('[data-en][data-am]').forEach(el => {
-    const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
-    if (text) {
-      if (text.includes('<')) {
-        el.innerHTML = text;
-      } else {
-        el.textContent = text;
+  const sectionIds = ['sec-home','sec-who-we-are','sec-services','sec-prep','sec-news','sec-gallery','sec-contact'];
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        const idx = sectionIds.indexOf(entry.target.id);
+        if(idx >= 0){
+          dots.forEach((d,i) => d.classList.toggle('active', i === idx));
+          navItems.forEach((n,i) => n.classList.toggle('active', i === idx));
+        }
       }
-    }
-  });
-  
-  // Update nav items
-  document.querySelectorAll('.nav-item[data-en][data-am]').forEach(el => {
-    const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
-    if (text) el.textContent = text;
-  });
-  
-  // Update mobile nav links
-  document.querySelectorAll('.mobile-nav a[data-en][data-am]').forEach(el => {
-    const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
-    if (text) el.textContent = text;
-  });
-  
-  // Update prep tabs
-  document.querySelectorAll('.prep-tab[data-en][data-am]').forEach(el => {
-    const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
-    if (text) el.textContent = text;
-  });
-  
-  // Update gallery overlays
-  document.querySelectorAll('.gallery-overlay span[data-en][data-am]').forEach(el => {
-    const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
-    if (text) el.textContent = text;
-  });
-}
+    });
+  }, {threshold: 0.4});
 
-// Set initial language
-setLanguage('en');
+  sections.forEach(s => observer.observe(s));
+
+  // fade-up observer
+  const fadeObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, {threshold: 0.15});
+  fadeEls.forEach(el => fadeObs.observe(el));
+
+  /* ──────────────────────────────────────────────────
+     PREPAREDNESS TABS
+  ──────────────────────────────────────────────────── */
+  function showPrep(id, btn){
+    document.querySelectorAll('.prep-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.prep-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('prep-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* ──────────────────────────────────────────────────
+     EXPANDABLE SERVICE CARD
+  ──────────────────────────────────────────────────── */
+  function toggleExpand(el) {
+    el.classList.toggle('expanded');
+    // Update the arrow text
+    const toggle = el.querySelector('.expand-toggle .arrow');
+    if (el.classList.contains('expanded')) {
+      toggle.textContent = '▲';
+    } else {
+      toggle.textContent = '▼';
+    }
+  }
+
+  /* ──────────────────────────────────────────────────
+     LANGUAGE SWITCHER
+  ──────────────────────────────────────────────────── */
+  let currentLang = 'en';
+
+  function setLanguage(lang) {
+    currentLang = lang;
+
+    // Update language buttons
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.trim() === (lang === 'en' ? 'EN' : 'አማ') ||
+        btn.textContent.trim() === (lang === 'en' ? 'English' : 'አማርኛ'));
+    });
+
+    // Update all elements with data-en and data-am attributes
+    document.querySelectorAll('[data-en][data-am]').forEach(el => {
+      const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
+      if (text) {
+        if (text.includes('<')) {
+          el.innerHTML = text;
+        } else {
+          el.textContent = text;
+        }
+      }
+    });
+
+    // Update nav items
+    document.querySelectorAll('.nav-item[data-en][data-am]').forEach(el => {
+      const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
+      if (text) el.textContent = text;
+    });
+
+    // Update mobile nav links
+    document.querySelectorAll('.mobile-nav a[data-en][data-am]').forEach(el => {
+      const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
+      if (text) el.textContent = text;
+    });
+
+    // Update prep tabs
+    document.querySelectorAll('.prep-tab[data-en][data-am]').forEach(el => {
+      const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
+      if (text) el.textContent = text;
+    });
+
+    // Update gallery overlays
+    document.querySelectorAll('.gallery-overlay span[data-en][data-am]').forEach(el => {
+      const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
+      if (text) el.textContent = text;
+    });
+  }
+
+  // Set initial language
+  setLanguage('en');
 </script>
 
 </body>
