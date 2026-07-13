@@ -27,7 +27,6 @@
       overflow-y:scroll;
     }
 
-    /* hide scrollbar */
     *{-ms-overflow-style:none;scrollbar-width:none;}
     *::-webkit-scrollbar{display:none;}
 
@@ -39,7 +38,6 @@
       -moz-osx-font-smoothing:grayscale;
     }
 
-    /* dark base layer behind everything */
     #dark-bg{
       position:fixed;
       inset:0;
@@ -47,7 +45,6 @@
       z-index:-3;
     }
 
-    /* ── 3-D CANVAS ──────────────────────────────────────────── */
     #bg{
       position:fixed;
       top:0;left:0;
@@ -57,7 +54,6 @@
       pointer-events:none;
     }
 
-    /* ── LOADER ──────────────────────────────────────────────── */
     #loader{
       position:fixed;inset:0;
       background:var(--bg);
@@ -94,7 +90,6 @@
       font-size:11px;color:var(--muted);letter-spacing:1px;
     }
 
-    /* ── LANGUAGE SWITCHER ────────────────────────────────────── */
     .lang-switcher{
       display:flex;
       gap:4px;
@@ -121,7 +116,6 @@
       color:var(--text);
     }
 
-    /* ── HEADER / NAV ────────────────────────────────────────── */
     header{
       position:fixed;top:0;left:0;right:0;
       z-index:100;
@@ -184,7 +178,6 @@
       font-size:14px;
     }
 
-    /* mobile nav overlay */
     .mobile-nav{
       display:none;position:fixed;top:0;left:0;right:0;bottom:0;
       background:rgba(11,12,16,0.97);
@@ -214,7 +207,6 @@
       font-size:14px;
     }
 
-    /* ── SECTION BASE ────────────────────────────────────────── */
     .section{
       scroll-snap-align:start;
       min-height:100vh;
@@ -229,7 +221,6 @@
       margin:auto;
     }
 
-    /* ── TYPOGRAPHY ──────────────────────────────────────────── */
     .eyebrow{
       font-size:11px;letter-spacing:3px;
       text-transform:uppercase;color:var(--red);
@@ -246,13 +237,11 @@
       max-width:640px;margin-bottom:40px;
     }
 
-    /* sub-label */
     .sub-label{
       font-size:11px;letter-spacing:2px;text-transform:uppercase;
       color:var(--muted);margin-bottom:6px;
     }
 
-    /* ── GRID & CARDS ────────────────────────────────────────── */
     .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
     .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
     .grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
@@ -274,7 +263,6 @@
     .card h3{font-size:15px;font-weight:600;margin-bottom:8px;}
     .card p{font-size:13px;color:var(--muted);line-height:1.6;}
 
-    /* ── SERVICE EXPANDABLE CARD ─────────────────────────────── */
     .service-expandable{
       cursor:pointer;
       position:relative;
@@ -319,7 +307,6 @@
       transform:rotate(180deg);
     }
 
-    /* expanded content styling */
     .expand-details-inner .detail-grid{
       display:grid;
       grid-template-columns:1fr 1fr;
@@ -397,7 +384,6 @@
       margin: 0;
     }
 
-    /* ── HERO SECTION ────────────────────────────────────────── */
     #sec-home{
       min-height:100vh;
       flex-direction:column;
@@ -507,7 +493,6 @@
       margin-top:2px;
     }
 
-    /* progress sidebar */
     .progress-sidebar{
       position:fixed;right:28px;top:50%;transform:translateY(-50%);
       z-index:50;
@@ -539,7 +524,31 @@
       transition:height .3s ease;
     }
 
-    /* ── WHO WE ARE SECTION ──────────────────────────────────── */
+    #sec-mission-vision{
+      min-height:auto;
+      padding:60px 6% 40px;
+      background:transparent;
+    }
+    #sec-mission-vision .section-inner{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:30px;
+    }
+    #sec-mission-vision .card{
+      cursor:default;
+    }
+    #sec-mission-vision .card h3{
+      color:var(--red);
+      font-size:14px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      margin-bottom:8px;
+    }
+    #sec-mission-vision .card p{
+      font-size:14px;
+      line-height:1.6;
+    }
+
     #sec-who-we-are{
       min-height:auto;
       padding:100px 6% 80px;
@@ -564,26 +573,7 @@
     .who-content .who-description strong{
       color:var(--text);
     }
-    .mission-vision-grid{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:16px;
-      margin-top:24px;
-    }
-    .mission-vision-grid .card{
-      cursor:default;
-    }
-    .mission-vision-grid .card h3{
-      color:var(--red);
-      font-size:14px;
-      letter-spacing:2px;
-      text-transform:uppercase;
-      margin-bottom:8px;
-    }
-    .mission-vision-grid .card p{
-      font-size:14px;
-      line-height:1.6;
-    }
+
     .who-image{
       width:100%;
       border-radius:16px;
@@ -596,9 +586,11 @@
       align-items:center;
       justify-content:center;
     }
-    .who-image .placeholder-icon{
-      font-size:80px;
-      opacity:0.3;
+    .who-image img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
     }
     .who-image::after{
       content:'';
@@ -609,29 +601,21 @@
       pointer-events:none;
     }
 
-    /* ── CORE PRINCIPLES CAROUSEL (moved inside About) ──────── */
-    .principles-carousel{
+    .principles-container{
       margin-top:24px;
-      overflow:hidden;
-      position:relative;
       width:100%;
-      padding:10px 0;
     }
 
-    .principles-track{
+    .principles-grid{
       display:flex;
+      flex-wrap:wrap;
       gap:16px;
-      animation: scrollPrinciples 25s linear infinite;
-      width: max-content;
-    }
-
-    .principles-track:hover{
-      animation-play-state: paused;
+      justify-content:center;
     }
 
     .principle-card{
       flex:0 0 auto;
-      width:200px;
+      width:180px;
       padding:20px 16px;
       background:var(--card);
       border:1px solid var(--line);
@@ -668,27 +652,8 @@
       line-height:1.4;
     }
 
-    @keyframes scrollPrinciples{
-      0%{
-        transform: translateX(0);
-      }
-      100%{
-        transform: translateX(-50%);
-      }
-    }
+    #sec-services{}
 
-    /* ── ABOUT (now only for additional info) ────────────────── */
-    #sec-about{
-      padding-top:0px;
-      min-height:auto;
-    }
-
-    /* ── SERVICES ─────────────────────────────────────────────── */
-    #sec-services{
-      padding-top: 0px;
-    }
-
-    /* ── PREPAREDNESS ─────────────────────────────────────────── */
     #sec-prep{}
 
     .prep-tabs{
@@ -719,7 +684,6 @@
       min-width:36px;padding-top:2px;
     }
 
-    /* ── NEWS ─────────────────────────────────────────────────── */
     #sec-news{}
     .news-card{
       position:relative;overflow:hidden;
@@ -733,7 +697,6 @@
     }
     .news-date{display:none;}
 
-    /* ── GALLERY ──────────────────────────────────────────────── */
     #sec-gallery{}
     .gallery-grid{
       display:grid;
@@ -798,7 +761,6 @@
       display:none;
     }
 
-    /* ── CONTACT ──────────────────────────────────────────────── */
     #sec-contact{}
     .contact-layout{
       display:grid;grid-template-columns:1fr 1fr;
@@ -836,7 +798,6 @@
     }
     .slogan-box p + p{margin-top:10px;}
 
-    /* ── FOOTER ──────────────────────────────────────────────── */
     footer{
       padding:24px 6%;
       border-top:1px solid var(--line);
@@ -846,13 +807,14 @@
     footer p{font-size:12px;color:var(--muted);}
     footer .footer-logo{color:var(--red);font-weight:700;font-size:13px;}
 
-    /* ── RESPONSIVE ──────────────────────────────────────────── */
     @media(max-width:900px){
       #sec-who-we-are .section-inner,
       .about-layout,
       .contact-layout,
       .grid-2,
-      .grid-3{grid-template-columns:1fr;}
+      .grid-3,
+      #sec-mission-vision .section-inner
+      {grid-template-columns:1fr;}
       .progress-sidebar{display:none;}
       .nav-burger{display:block;}
       nav.desktop-nav{display:none;}
@@ -864,13 +826,11 @@
       .expand-details-inner .image-pair {
         flex-direction: column;
       }
-      .mission-vision-grid{
-        grid-template-columns:1fr;
-      }
     }
     @media(max-width:560px){
       .section{padding:100px 5% 60px;}
       #sec-who-we-are{padding:80px 5% 60px;}
+      #sec-mission-vision{padding:40px 5% 30px;}
       .gallery-grid{grid-template-columns:1fr 1fr;}
       .hero-stats{grid-template-columns:1fr 1fr;gap:10px;}
       .hero-stat{padding:14px 10px;}
@@ -879,28 +839,12 @@
       .principle-card .principle-name{font-size:12px;}
     }
 
-    /* ── FADE-IN ANIM ─────────────────────────────────────────── */
     .fade-up{
       opacity:0;
       transform:translateY(28px);
       transition:opacity .6s ease, transform .6s ease;
     }
     .fade-up.visible{opacity:1;transform:translateY(0);}
-
-    /* ── EXPAND ANIMATIONS ────────────────────────────────────── */
-    @keyframes slideDown{
-      from{
-        opacity:0;
-        transform:translateY(-10px);
-      }
-      to{
-        opacity:1;
-        transform:translateY(0);
-      }
-    }
-    .expand-details-inner{
-      animation:slideDown .4s ease forwards;
-    }
   </style>
 </head>
 <body>
@@ -934,6 +878,7 @@
   <div class="header-right">
     <nav class="desktop-nav">
       <a href="#sec-home" class="nav-item active" data-en="Home" data-am="መነሻ">Home</a>
+      <a href="#sec-mission-vision" class="nav-item" data-en="Mission & Vision" data-am="ተልዕኮ እና ራዕይ">Mission & Vision</a>
       <a href="#sec-who-we-are" class="nav-item" data-en="About" data-am="ስለኛ">About</a>
       <a href="#sec-services" class="nav-item" data-en="Services" data-am="አገልግሎቶች">Services</a>
       <a href="#sec-prep" class="nav-item" data-en="Preparedness" data-am="ዝግጁነት">Preparedness</a>
@@ -953,6 +898,7 @@
 <div class="mobile-nav" id="mobile-nav">
   <button class="mobile-nav-close" id="close-nav">✕</button>
   <a href="#sec-home" onclick="closeMobileNav()" data-en="Home" data-am="መነሻ">Home</a>
+  <a href="#sec-mission-vision" onclick="closeMobileNav()" data-en="Mission & Vision" data-am="ተልዕኮ እና ራዕይ">Mission & Vision</a>
   <a href="#sec-who-we-are" onclick="closeMobileNav()" data-en="About" data-am="ስለኛ">About</a>
   <a href="#sec-services" onclick="closeMobileNav()" data-en="Services" data-am="አገልግሎቶች">Services</a>
   <a href="#sec-prep" onclick="closeMobileNav()" data-en="Preparedness" data-am="ዝግጁነት">Preparedness</a>
@@ -973,33 +919,38 @@
   </div>
   <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-0"></div></div>
   <div class="prog-item">
-    <a href="#sec-who-we-are" class="prog-link">02</a>
+    <a href="#sec-mission-vision" class="prog-link">02</a>
     <div class="prog-dot" id="dot-1"></div>
   </div>
   <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-1"></div></div>
   <div class="prog-item">
-    <a href="#sec-services" class="prog-link">03</a>
+    <a href="#sec-who-we-are" class="prog-link">03</a>
     <div class="prog-dot" id="dot-2"></div>
   </div>
   <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-2"></div></div>
   <div class="prog-item">
-    <a href="#sec-prep" class="prog-link">04</a>
+    <a href="#sec-services" class="prog-link">04</a>
     <div class="prog-dot" id="dot-3"></div>
   </div>
   <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-3"></div></div>
   <div class="prog-item">
-    <a href="#sec-news" class="prog-link">05</a>
+    <a href="#sec-prep" class="prog-link">05</a>
     <div class="prog-dot" id="dot-4"></div>
   </div>
   <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-4"></div></div>
   <div class="prog-item">
-    <a href="#sec-gallery" class="prog-link">06</a>
+    <a href="#sec-news" class="prog-link">06</a>
     <div class="prog-dot" id="dot-5"></div>
   </div>
   <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-5"></div></div>
   <div class="prog-item">
-    <a href="#sec-contact" class="prog-link">07</a>
+    <a href="#sec-gallery" class="prog-link">07</a>
     <div class="prog-dot" id="dot-6"></div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="pbar-6"></div></div>
+  <div class="prog-item">
+    <a href="#sec-contact" class="prog-link">08</a>
+    <div class="prog-dot" id="dot-7"></div>
   </div>
 </aside>
 
@@ -1040,7 +991,27 @@
   </div>
 </section>
 
-<!-- ═══════════════════ SECTION 02 — WHO WE ARE (NEW) ════════════ -->
+<!-- ═══════════════════ SECTION 02 — MISSION & VISION ════════════ -->
+<section class="section" id="sec-mission-vision">
+  <div class="section-inner fade-up">
+    <div class="card">
+      <h3 data-en="Mission" data-am="ተልዕኮ">Mission</h3>
+      <p data-en="To prevent and alleviate human suffering by providing timely, effective, and compassionate humanitarian services. We are committed to protecting life and dignity, promoting health and safety, and strengthening community resilience through emergency response, health programs, and volunteer engagement — serving all in need without discrimination."
+         data-am="ወቅታዊ፣ ውጤታማ እና አዛኝ ሰብአዊ አገልግሎቶችን በመስጠት የሰውን ስቃይ መከላከል እና ማቃለል። ህይወትን እና ክብርን ለመጠበቅ፣ ጤናን እና ደህንነትን ለማስተዋወቅ እንዲሁም በአደጋ ጊዜ ምላሽ፣ በጤና ፕሮግራሞች እና በበጎ ፈቃደኞች ተሳትፎ የህብረተሰብን የመቋቋም አቅም ለማጠናከር ቆርጠናል — ሁሉንም ተቸጋሪ ሰዎች ያለ አድልዎ ማገልገል።">
+        To prevent and alleviate human suffering by providing timely, effective, and compassionate humanitarian services. We are committed to protecting life and dignity, promoting health and safety, and strengthening community resilience through emergency response, health programs, and volunteer engagement — serving all in need without discrimination.
+      </p>
+    </div>
+    <div class="card">
+      <h3 data-en="Vision" data-am="ራዕይ">Vision</h3>
+      <p data-en="A resilient, healthy, and self-reliant Harar community where every individual has access to essential emergency services, quality healthcare, and life-saving support. We envision empowered communities, protected vulnerable groups, and humanitarian values embraced by all."
+         data-am="የተቋቋመ፣ ጤናማ እና ራስን የሚቻል የሃራር ማህበረሰብ ሁሉም ግለሰብ አስፈላጊ የአደጋ ጊዜ አገልግሎቶችን፣ ጥራት ያለው የጤና እንክብካቤ እና ህይወት አድን ድጋፍ የሚያገኝበት። የተጎላበቱ ማህበረሰቦች፣ የተጠበቁ ተጋላጭ ቡድኖች እና ሰብአዊ እሴቶች በሁሉም ዘንድ ተቀባይነት ያላቸውበት።">
+        A resilient, healthy, and self-reliant Harar community where every individual has access to essential emergency services, quality healthcare, and life-saving support. We envision empowered communities, protected vulnerable groups, and humanitarian values embraced by all.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECTION 03 — WHO WE ARE ════════════════ -->
 <section class="section" id="sec-who-we-are">
   <div class="section-inner">
     <div class="who-content fade-up">
@@ -1055,65 +1026,10 @@
         Our teams provide humanitarian aid in emergencies and disasters, run first-aid and community education programmes, and work tirelessly to alleviate human suffering across the Harar region. We also provide pharmacy services and essential medicines at affordable prices.
       </p>
 
-      <!-- ─── MISSION & VISION (Shortened) ─── -->
-      <div class="mission-vision-grid">
-        <div class="card">
-          <h3 data-en="Mission" data-am="ተልዕኮ">Mission</h3>
-          <p data-en="To prevent and alleviate human suffering by providing timely, effective, and compassionate humanitarian services. We are committed to protecting life and dignity, promoting health and safety, and strengthening community resilience through emergency response, health programs, and volunteer engagement — serving all in need without discrimination."
-             data-am="ወቅታዊ፣ ውጤታማ እና አዛኝ ሰብአዊ አገልግሎቶችን በመስጠት የሰውን ስቃይ መከላከል እና ማቃለል። ህይወትን እና ክብርን ለመጠበቅ፣ ጤናን እና ደህንነትን ለማስተዋወቅ እንዲሁም በአደጋ ጊዜ ምላሽ፣ በጤና ፕሮግራሞች እና በበጎ ፈቃደኞች ተሳትፎ የህብረተሰብን የመቋቋም አቅም ለማጠናከር ቆርጠናል — ሁሉንም ተቸጋሪ ሰዎች ያለ አድልዎ ማገልገል።">
-            To prevent and alleviate human suffering by providing timely, effective, and compassionate humanitarian services. We are committed to protecting life and dignity, promoting health and safety, and strengthening community resilience through emergency response, health programs, and volunteer engagement — serving all in need without discrimination.
-          </p>
-        </div>
-        <div class="card">
-          <h3 data-en="Vision" data-am="ራዕይ">Vision</h3>
-          <p data-en="A resilient, healthy, and self-reliant Harar community where every individual has access to essential emergency services, quality healthcare, and life-saving support. We envision empowered communities, protected vulnerable groups, and humanitarian values embraced by all."
-             data-am="የተቋቋመ፣ ጤናማ እና ራስን የሚቻል የሃራር ማህበረሰብ ሁሉም ግለሰብ አስፈላጊ የአደጋ ጊዜ አገልግሎቶችን፣ ጥራት ያለው የጤና እንክብካቤ እና ህይወት አድን ድጋፍ የሚያገኝበት። የተጎላበቱ ማህበረሰቦች፣ የተጠበቁ ተጋላጭ ቡድኖች እና ሰብአዊ እሴቶች በሁሉም ዘንድ ተቀባይነት ያላቸውበት።">
-            A resilient, healthy, and self-reliant Harar community where every individual has access to essential emergency services, quality healthcare, and life-saving support. We envision empowered communities, protected vulnerable groups, and humanitarian values embraced by all.
-          </p>
-        </div>
-      </div>
-
-      <!-- ─── CORE PRINCIPLES CAROUSEL ─── -->
+      <!-- ─── CORE PRINCIPLES (fully visible grid) ─── -->
       <div class="sub-label" style="margin-top:32px;" data-en="Core Principles" data-am="መሰረታዊ መርሆች">Core Principles</div>
-      <div class="principles-carousel">
-        <div class="principles-track">
-          <!-- Set 1 -->
-          <div class="principle-card">
-            <span class="principle-icon">❤️</span>
-            <span class="principle-name" data-en="Humanity" data-am="ሰብአዊነት">Humanity</span>
-            <span class="principle-meaning" data-en="Protect life &amp; health" data-am="ህይወት እና ጤናን መጠበቅ">Protect life &amp; health</span>
-          </div>
-          <div class="principle-card">
-            <span class="principle-icon">⚖️</span>
-            <span class="principle-name" data-en="Impartiality" data-am="ፍትሃዊነት">Impartiality</span>
-            <span class="principle-meaning" data-en="No discrimination" data-am="ምንም አድልዎ የለም">No discrimination</span>
-          </div>
-          <div class="principle-card">
-            <span class="principle-icon">🕊️</span>
-            <span class="principle-name" data-en="Neutrality" data-am="ገለልተኝነት">Neutrality</span>
-            <span class="principle-meaning" data-en="No taking sides" data-am="ጎን አለመያዝ">No taking sides</span>
-          </div>
-          <div class="principle-card">
-            <span class="principle-icon">🔗</span>
-            <span class="principle-name" data-en="Independence" data-am="ነጻነት">Independence</span>
-            <span class="principle-meaning" data-en="Autonomous action" data-am="ራስን በራስ የማስተዳደር">Autonomous action</span>
-          </div>
-          <div class="principle-card">
-            <span class="principle-icon">🤝</span>
-            <span class="principle-name" data-en="Voluntary Service" data-am="በጎ ፈቃድ አገልግሎት">Voluntary Service</span>
-            <span class="principle-meaning" data-en="Freewill to serve" data-am="በፈቃድ ማገልገል">Freewill to serve</span>
-          </div>
-          <div class="principle-card">
-            <span class="principle-icon">🤲</span>
-            <span class="principle-name" data-en="Unity" data-am="አንድነት">Unity</span>
-            <span class="principle-meaning" data-en="One movement" data-am="አንድ ንቅናቄ">One movement</span>
-          </div>
-          <div class="principle-card">
-            <span class="principle-icon">🌍</span>
-            <span class="principle-name" data-en="Universality" data-am="ሁለንተናዊነት">Universality</span>
-            <span class="principle-meaning" data-en="Global solidarity" data-am="ዓለም አቀፍ አንድነት">Global solidarity</span>
-          </div>
-          <!-- Set 2 (duplicate for seamless looping) -->
+      <div class="principles-container">
+        <div class="principles-grid">
           <div class="principle-card">
             <span class="principle-icon">❤️</span>
             <span class="principle-name" data-en="Humanity" data-am="ሰብአዊነት">Humanity</span>
@@ -1153,12 +1069,12 @@
       </div>
     </div>
     <div class="who-image fade-up">
-      <span class="placeholder-icon">🏥</span>
+      <img src="https://i.ibb.co/YB2YQ7Gy/photo-2026-07-01-23-06-32.jpg" alt="Harar Red Cross Society"/>
     </div>
   </div>
 </section>
 
-<!-- ═══════════════════ SECTION 03 — SERVICES ════════════════ -->
+<!-- ═══════════════════ SECTION 04 — SERVICES ════════════════ -->
 <section class="section" id="sec-services">
   <div class="section-inner">
     <div class="eyebrow fade-up" data-en="What We Do" data-am="ምን እናደርጋለን">What We Do</div>
@@ -1275,7 +1191,7 @@
         </div>
       </div>
 
-      <!-- 4. YOUTH SERVICE -->
+      <!-- 4. YOUTH SERVICE (NEW IMAGE) -->
       <div class="card service-expandable" onclick="toggleExpand(this)">
         <div class="card-content">
           <div class="card-icon">🧑‍🎓</div>
@@ -1285,10 +1201,7 @@
         </div>
         <div class="expand-details">
           <div class="expand-details-inner">
-            <div class="image-pair">
-              <img src="https://i.imgur.com/nC19HPA.jpg" alt="Youth Service Activity" class="service-image" onerror="this.style.display='none'"/>
-              <img src="https://i.imgur.com/6DXmZQI.jpg" alt="Youth Service Program" class="service-image" onerror="this.style.display='none'"/>
-            </div>
+            <img src="https://i.ibb.co/DDhy0nSn/photo-2026-07-02-21-39-53.jpg" alt="Youth Service" class="service-image" onerror="this.style.display='none'"/>
             <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The Harar Red Cross Society Youth Service program engages young people in meaningful humanitarian work, developing future leaders who are committed to serving their communities. Through training, mentorship, and hands-on experience, youth members gain valuable skills in emergency response, health promotion, and community development."
                data-am="የሃራር ቀይ መስቀል ማህበር የወጣቶች አገልግሎት ፕሮግራም ወጣቶችን በትርጉም በተሞላ ሰብአዊ ስራ ያሳትፋል፣ ማህበረሰባቸውን ለማገልገል ቁርጠኛ የሆኑ የወደፊት መሪዎችን ያፈራል። በስልጠና፣ በአማካሪነት እና በተግባራዊ ልምድ የወጣት አባላት በአደጋ ጊዜ ምላሽ፣ በጤና ማስተዋወቅ እና በማህበረሰብ ልማት ውስጥ ጠቃሚ ክህሎቶችን ያገኛሉ።">
               The Harar Red Cross Society Youth Service program engages young people in meaningful humanitarian work, developing future leaders who are committed to serving their communities. Through training, mentorship, and hands-on experience, youth members gain valuable skills in emergency response, health promotion, and community development.
@@ -1319,6 +1232,7 @@
         </div>
         <div class="expand-details">
           <div class="expand-details-inner">
+            <img src="https://i.imgur.com/QTH3Pczh.jpg" alt="Disaster Response" class="service-image" onerror="this.style.display='none'"/>
             <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The Harar Red Cross Society has developed an effective disaster response system, successfully responding to <strong>over 10 major emergencies and disasters</strong> in the region. These include accidents, floods, fire incidents, and other humanitarian crises affecting vulnerable communities."
                data-am="የሃራር ቀይ መስቀል ማህበር ውጤታማ የአደጋ ምላሽ ስርዓት አዘጋጅቷል፣ በክልሉ ውስጥ ከ<strong>10 በላይ ዋና ዋና ድንገተኛ አደጋዎች እና አደጋዎች</strong> ምላሽ በመስጠት ስኬታማ ሆኗል። እነዚህም አደጋዎች፣ ጎርፍ፣ የእሳት አደጋዎች እና ተጋላጭ ማህበረሰቦችን የሚነኩ ሌሎች ሰብአዊ ቀውሶችን ያጠቃልላል።">
               The Harar Red Cross Society has developed an effective disaster response system, successfully responding to <strong>over 10 major emergencies and disasters</strong> in the region. These include accidents, floods, fire incidents, and other humanitarian crises affecting vulnerable communities.
@@ -1343,7 +1257,7 @@
         </div>
       </div>
 
-      <!-- 6. FAMILY REUNIFICATION -->
+      <!-- 6. FAMILY REUNIFICATION (SECOND IMAGE REMOVED) -->
       <div class="card service-expandable" onclick="toggleExpand(this)">
         <div class="card-content">
           <div class="card-icon">👨‍👩‍👧</div>
@@ -1353,6 +1267,7 @@
         </div>
         <div class="expand-details">
           <div class="expand-details-inner">
+            <img src="https://i.imgur.com/nC19HPA.jpg" alt="Family Reunification" class="service-image" onerror="this.style.display='none'"/>
             <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;" data-en="The Harar Red Cross Society provides Family Reunification services to help reconnect people who have been separated due to conflict, disasters, migration, or emergencies. This service plays a vital role in restoring hope and bringing families back together."
                data-am="የሃራር ቀይ መስቀል ማህበር በግጭት፣ በአደጋ፣ በፍልሰት ወይም በድንገተኛ አደጋ ምክንያት የተለያዩ ሰዎችን እንደገና ለማገናኘት የቤተሰብ መገናኘት አገልግሎቶችን ይሰጣል። ይህ አገልግሎት ተስፋን ወደነበረበት ለመመለስ እና ቤተሰቦችን አንድ ላይ ለማምጣት ትልቅ ሚና ይጫወታል።">
               The Harar Red Cross Society provides Family Reunification services to help reconnect people who have been separated due to conflict, disasters, migration, or emergencies. This service plays a vital role in restoring hope and bringing families back together.
@@ -1445,7 +1360,7 @@
   </div>
 </section>
 
-<!-- ═══════════════════ SECTION 04 — PREPAREDNESS ════════════ -->
+<!-- ═══════════════════ SECTION 05 — PREPAREDNESS ════════════════ -->
 <section class="section" id="sec-prep">
   <div class="section-inner">
     <div class="eyebrow fade-up" data-en="Be Ready" data-am="ዝግጁ ይሁኑ">Be Ready</div>
@@ -1459,26 +1374,11 @@
     </div>
 
     <div class="prep-panel active" id="prep-floods">
-      <div class="prep-step">
-        <span class="prep-num">01</span>
-        <div data-en="<strong>Move to higher ground immediately</strong> — do not wait for official orders if water is rising fast." data-am="<strong>ወዲያውኑ ወደ ከፍተኛ ቦታ ይሂዱ</strong> — ውሃ በፍጥነት እየጨመረ ከሆነ ለኦፊሴላዊ ትዕዛዝ አይጠብቁ።"><strong>Move to higher ground immediately</strong> — do not wait for official orders if water is rising fast.</div>
-      </div>
-      <div class="prep-step">
-        <span class="prep-num">02</span>
-        <div data-en="<strong>Avoid walking in moving water</strong> — just 15 cm of fast-moving water can knock you down." data-am="<strong>በሚንቀሳቀስ ውሃ ውስጥ ከመራመድ ይቆጠቡ</strong> — 15 ሴንቲ ሜትር ፈጣን ውሃ ሊያደርቅዎት ይችላል።"><strong>Avoid walking in moving water</strong> — just 15 cm of fast-moving water can knock you down.</div>
-      </div>
-      <div class="prep-step">
-        <span class="prep-num">03</span>
-        <div data-en="<strong>Keep emergency kits ready</strong> — water, food, flashlight, first-aid, ID documents in a waterproof bag." data-am="<strong>የአደጋ ጊዜ መሳሪያዎችን ዝግጁ ያድርጉ</strong> — ውሃ፣ ምግብ፣ የእጅ ባትሪ፣ የመጀመሪያ እርዳታ፣ ውሃ በማይገባ ከረጢት ውስጥ የመታወቂያ ሰነዶች።"><strong>Keep emergency kits ready</strong> — water, food, flashlight, first-aid, ID documents in a waterproof bag.</div>
-      </div>
-      <div class="prep-step">
-        <span class="prep-num">04</span>
-        <div data-en="<strong>Follow local alerts</strong> — stay tuned to radio, TV, and community announcements." data-am="<strong>የአካባቢ ማስጠንቀቂያዎችን ይከተሉ</strong> — ለሬዲዮ፣ ቴሌቪዥን እና የማህበረሰብ ማስታወቂያዎች ይከታተሉ።"><strong>Follow local alerts</strong> — stay tuned to radio, TV, and community announcements.</div>
-      </div>
-      <div class="prep-step">
-        <span class="prep-num">05</span>
-        <div data-en="<strong>Do not return home until authorities say it is safe</strong> — floodwater can hide hazards and disease." data-am="<strong>ባለስልጣናት ደህና ነው እስካሉ ድረስ ወደ ቤት አይመለሱ</strong> — የጎርፍ ውሃ አደጋዎችን እና በሽታዎችን ሊደብቅ ይችላል።"><strong>Do not return home until authorities say it is safe</strong> — floodwater can hide hazards and disease.</div>
-      </div>
+      <div class="prep-step"><span class="prep-num">01</span><div data-en="<strong>Move to higher ground immediately</strong> — do not wait for official orders if water is rising fast." data-am="<strong>ወዲያውኑ ወደ ከፍተኛ ቦታ ይሂዱ</strong> — ውሃ በፍጥነት እየጨመረ ከሆነ ለኦፊሴላዊ ትዕዛዝ አይጠብቁ።"><strong>Move to higher ground immediately</strong> — do not wait for official orders if water is rising fast.</div></div>
+      <div class="prep-step"><span class="prep-num">02</span><div data-en="<strong>Avoid walking in moving water</strong> — just 15 cm of fast-moving water can knock you down." data-am="<strong>በሚንቀሳቀስ ውሃ ውስጥ ከመራመድ ይቆጠቡ</strong> — 15 ሴንቲ ሜትር ፈጣን ውሃ ሊያደርቅዎት ይችላል።"><strong>Avoid walking in moving water</strong> — just 15 cm of fast-moving water can knock you down.</div></div>
+      <div class="prep-step"><span class="prep-num">03</span><div data-en="<strong>Keep emergency kits ready</strong> — water, food, flashlight, first-aid, ID documents in a waterproof bag." data-am="<strong>የአደጋ ጊዜ መሳሪያዎችን ዝግጁ ያድርጉ</strong> — ውሃ፣ ምግብ፣ የእጅ ባትሪ፣ የመጀመሪያ እርዳታ፣ ውሃ በማይገባ ከረጢት ውስጥ የመታወቂያ ሰነዶች።"><strong>Keep emergency kits ready</strong> — water, food, flashlight, first-aid, ID documents in a waterproof bag.</div></div>
+      <div class="prep-step"><span class="prep-num">04</span><div data-en="<strong>Follow local alerts</strong> — stay tuned to radio, TV, and community announcements." data-am="<strong>የአካባቢ ማስጠንቀቂያዎችን ይከተሉ</strong> — ለሬዲዮ፣ ቴሌቪዥን እና የማህበረሰብ ማስታወቂያዎች ይከታተሉ።"><strong>Follow local alerts</strong> — stay tuned to radio, TV, and community announcements.</div></div>
+      <div class="prep-step"><span class="prep-num">05</span><div data-en="<strong>Do not return home until authorities say it is safe</strong> — floodwater can hide hazards and disease." data-am="<strong>ባለስልጣናት ደህና ነው እስካሉ ድረስ ወደ ቤት አይመለሱ</strong> — የጎርፍ ውሃ አደጋዎችን እና በሽታዎችን ሊደብቅ ይችላል።"><strong>Do not return home until authorities say it is safe</strong> — floodwater can hide hazards and disease.</div></div>
     </div>
 
     <div class="prep-panel" id="prep-fire">
@@ -1507,7 +1407,7 @@
   </div>
 </section>
 
-<!-- ═══════════════════ SECTION 05 — NEWS ════════════════════ -->
+<!-- ═══════════════════ SECTION 06 — NEWS ════════════════════ -->
 <section class="section" id="sec-news">
   <div class="section-inner">
     <div class="eyebrow fade-up" data-en="Latest Updates" data-am="የቅርብ ጊዜ ዝማኔዎች">Latest Updates</div>
@@ -1547,49 +1447,43 @@
   </div>
 </section>
 
-<!-- ═══════════════════ SECTION 06 — GALLERY ══════════════════ -->
+<!-- ═══════════════════ SECTION 07 — GALLERY ══════════════════ -->
 <section class="section" id="sec-gallery">
   <div class="section-inner">
     <div class="eyebrow fade-up" data-en="Our Work" data-am="ስራችን">Our Work</div>
     <h2 class="section-title fade-up" data-en="Gallery" data-am="ምስሎች">Gallery</h2>
     <p class="section-lead fade-up" data-en="A glimpse of our volunteers, ambulances, training sessions, and community support across Harar." data-am="በሃራር ውስጥ የበጎ ፈቃደኞቻችን፣ አምቡላንሶቻችን፣ የስልጠና ክፍለ ጊዜዎቻችን እና የማህበረሰብ ድጋፋችን ቅጽበታዊ እይታ።">A glimpse of our volunteers, ambulances, training sessions, and community support across Harar.</p>
     <div class="gallery-grid fade-up">
-      <!-- Image 1 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/xqR9Fwq.jpg" alt="Harar Red Cross - Image 1"/>
         <div class="gallery-overlay">
           <span data-en="Humanitarian Service" data-am="ሰብአዊ አገልግሎት">Humanitarian Service</span>
         </div>
       </div>
-      <!-- Image 2 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/GirEj4g.jpg" alt="Harar Red Cross - Image 2"/>
         <div class="gallery-overlay">
           <span data-en="Community Support" data-am="የማህበረሰብ ድጋፍ">Community Support</span>
         </div>
       </div>
-      <!-- Image 3 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/u61J9sq.jpg" alt="Harar Red Cross - Image 3"/>
         <div class="gallery-overlay">
           <span data-en="Emergency Response" data-am="የአደጋ ጊዜ ምላሽ">Emergency Response</span>
         </div>
       </div>
-      <!-- Image 4 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/B6UWQdP.jpg" alt="Harar Red Cross - Image 4"/>
         <div class="gallery-overlay">
           <span data-en="Volunteer Work" data-am="የበጎ ፈቃደኞች ስራ">Volunteer Work</span>
         </div>
       </div>
-      <!-- Image 5 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/EjkZ8D7.jpg" alt="Harar Red Cross - Image 5"/>
         <div class="gallery-overlay">
           <span data-en="Health &amp; Safety" data-am="ጤና እና ደህንነት">Health &amp; Safety</span>
         </div>
       </div>
-      <!-- Image 6 -->
       <div class="gallery-item">
         <img src="https://i.imgur.com/VxFmLI0.jpg" alt="Harar Red Cross - Image 6"/>
         <div class="gallery-overlay">
@@ -1600,7 +1494,7 @@
   </div>
 </section>
 
-<!-- ═══════════════════ SECTION 07 — CONTACT ══════════════════ -->
+<!-- ═══════════════════ SECTION 08 — CONTACT ══════════════════ -->
 <section class="section" id="sec-contact">
   <div class="section-inner">
     <div class="eyebrow fade-up" data-en="Reach Out" data-am="አግኙን">Reach Out</div>
@@ -1636,9 +1530,8 @@
           </div>
         </div>
         <div class="social-row">
-          <a href="#" class="social-btn">📘 Facebook</a>
-          <a href="#" class="social-btn">🐦 Twitter</a>
-          <a href="#" class="social-btn">📸 Instagram</a>
+          <a href="https://www.facebook.com/HararRedCrossSociety/" class="social-btn" target="_blank">📘 Facebook</a>
+          <a href="https://youtu.be/ZFD78npIiko" class="social-btn" target="_blank">▶️ YouTube</a>
         </div>
       </div>
       <div>
@@ -1746,7 +1639,7 @@
   const navItems = document.querySelectorAll('.nav-item');
   const fadeEls = document.querySelectorAll('.fade-up');
 
-  const sectionIds = ['sec-home','sec-who-we-are','sec-services','sec-prep','sec-news','sec-gallery','sec-contact'];
+  const sectionIds = ['sec-home','sec-mission-vision','sec-who-we-are','sec-services','sec-prep','sec-news','sec-gallery','sec-contact'];
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -1785,7 +1678,6 @@
   ──────────────────────────────────────────────────── */
   function toggleExpand(el) {
     el.classList.toggle('expanded');
-    // Update the arrow text
     const toggle = el.querySelector('.expand-toggle .arrow');
     if (el.classList.contains('expanded')) {
       toggle.textContent = '▲';
@@ -1802,13 +1694,11 @@
   function setLanguage(lang) {
     currentLang = lang;
 
-    // Update language buttons
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.classList.toggle('active', btn.textContent.trim() === (lang === 'en' ? 'EN' : 'አማ') ||
         btn.textContent.trim() === (lang === 'en' ? 'English' : 'አማርኛ'));
     });
 
-    // Update all elements with data-en and data-am attributes
     document.querySelectorAll('[data-en][data-am]').forEach(el => {
       const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
       if (text) {
@@ -1820,34 +1710,29 @@
       }
     });
 
-    // Update nav items
     document.querySelectorAll('.nav-item[data-en][data-am]').forEach(el => {
       const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
       if (text) el.textContent = text;
     });
 
-    // Update mobile nav links
     document.querySelectorAll('.mobile-nav a[data-en][data-am]').forEach(el => {
       const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
       if (text) el.textContent = text;
     });
 
-    // Update prep tabs
     document.querySelectorAll('.prep-tab[data-en][data-am]').forEach(el => {
       const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
       if (text) el.textContent = text;
     });
 
-    // Update gallery overlays
     document.querySelectorAll('.gallery-overlay span[data-en][data-am]').forEach(el => {
       const text = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-am');
       if (text) el.textContent = text;
     });
   }
 
-  // Set initial language
   setLanguage('en');
 </script>
 
 </body>
-</html>
+</html>   
